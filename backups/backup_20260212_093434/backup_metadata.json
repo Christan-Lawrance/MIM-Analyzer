@@ -1,0 +1,11 @@
+{
+  "timestamp": "2026-02-12T09:34:37.387247",
+  "database": "mim",
+  "collections": {
+    "primary_insights": 272,
+    "secondary_insights": 272,
+    "user_details": 9,
+    "regions_accounts": 4
+  },
+  "total_documents": 557
+}

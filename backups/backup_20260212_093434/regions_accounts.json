@@ -1,0 +1,94 @@
+[
+  {
+    "_id": "689c4ce27c9ee2b359067b58",
+    "region": "APAC",
+    "accounts": [
+      "Asahi",
+      "Bluescope",
+      "Capgemini Internal Services",
+      "CIS BizOps",
+      "CIS Internal",
+      "The Lottery Corporation (TLC)",
+      "Toll"
+    ]
+  },
+  {
+    "_id": "689c4ce27c9ee2b359067b5b",
+    "region": "NA",
+    "accounts": [
+      "ACG",
+      "AMFAM",
+      "Carnival",
+      "Chanel",
+      "Coca Cola (CCCBL)",
+      "Coke Canada",
+      "CMS",
+      "Cona",
+      "CSL",
+      "Deluxe Entertainment",
+      "Denbury",
+      "ETS (Educational Testing Service)",
+      "Endurance",
+      "Entergy",
+      "Follett",
+      "Footlocker",
+      "Heartland Coca Cola (HCCBC)",
+      "Hexion",
+      "Hydro One",
+      "Loreal",
+      "RBC",
+      "RHMC",
+      "Sobeys",
+      "Solventum",
+      "TE Connectivity",
+      "Technip",
+      "Terumo",
+      "TitleMax",
+      "Topco",
+      "Vantage",
+      "Virgin Voyages",
+      "Warner Brothers",
+      "Wellbore",
+      "Weyerhaeuser",
+      "Zebra",
+      "Capri"
+    ]
+  },
+  {
+    "_id": "689c4ce27c9ee2b359067b5d",
+    "region": "SCE",
+    "accounts": [
+      "ALE International",
+      "Alfa-college",
+      "Antalis",
+      "AXA",
+      "Bayer",
+      "Campari",
+      "EPS Global",
+      "Gefco",
+      "LVMH",
+      "ODIGO",
+      "Saint Gobain",
+      "Sequana",
+      "ST Micro",
+      "Suez",
+      "VPK",
+      "Airbus AH",
+      "Airbus DWP",
+      "Rexel",
+      "STG"
+    ]
+  },
+  {
+    "_id": "689da6b38f58d08461ea4235",
+    "region": "NCE",
+    "accounts": [
+      "Action",
+      "Delaval",
+      "Ikano",
+      "Matalan",
+      "Scottish Water",
+      "Fresenius"
+    ]
+  }
+]

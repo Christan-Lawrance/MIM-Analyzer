@@ -1,0 +1,93 @@
+[
+  {
+    "_id": "6899f19f424e54432d1c027b",
+    "uid": "fabrice",
+    "password": "fabrice@321",
+    "roles": [
+      "admin",
+      "upload",
+      "user",
+      "delete"
+    ]
+  },
+  {
+    "_id": "68a2c0f6fb7bba6845a76a29",
+    "uid": "admin",
+    "password": "admin@321",
+    "roles": [
+      "admin",
+      "upload",
+      "user",
+      "delete"
+    ]
+  },
+  {
+    "_id": "68a5ac1dfd43283032a47131",
+    "uid": "upload",
+    "password": "upload",
+    "roles": [
+      "upload"
+    ]
+  },
+  {
+    "_id": "68caa4cd3759348d863040d8",
+    "uid": "dawid",
+    "password": "dawid@321",
+    "roles": [
+      "admin",
+      "upload",
+      "user",
+      "delete"
+    ]
+  },
+  {
+    "_id": "68d25ffecfa7f72db4780181",
+    "uid": "ukgol",
+    "password": "uk@12345",
+    "roles": [
+      "user"
+    ]
+  },
+  {
+    "_id": "690c9a64928764e83c63e05d",
+    "uid": "nick",
+    "password": "nick@321",
+    "roles": [
+      "admin",
+      "upload",
+      "user",
+      "delete"
+    ]
+  },
+  {
+    "_id": "690c9a71928764e83c63e05e",
+    "uid": "matt",
+    "password": "matt@321",
+    "roles": [
+      "admin",
+      "upload",
+      "user",
+      "delete"
+    ]
+  },
+  {
+    "_id": "692051af00cfa5cdfe7be5d5",
+    "uid": "Mujahid",
+    "password": "Mujahid@123",
+    "roles": [
+      "upload",
+      "user",
+      "delete"
+    ]
+  },
+  {
+    "_id": "697b7266cf91890e613e7fd8",
+    "uid": "Natalia",
+    "password": "GL#od8W@CtC*",
+    "roles": [
+      "upload",
+      "user",
+      "delete"
+    ]
+  }
+]

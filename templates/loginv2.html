@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <!--=============== REMIXICONS ===============-->
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/remixicon/3.5.0/remixicon.css"
+      crossorigin=""
+    />
+
+    <!--=============== CSS ===============-->
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='css/styles.css') }}"
+    />
+
+    <title>MIM Secure Login</title>
+  </head>
+  <body>
+    <div class="login">
+      <img
+        src="{{ url_for('static', filename='img/caplogo.jpg') }}"
+        alt="image"
+        class="login__bg"
+      />
+
+      <form
+        class="login__form"
+        method="POST"
+        onsubmit="return validateForm(event)"
+      >
+        <h1 class="login__title">MIM Secure Access</h1>
+
+        <div class="login__inputs">
+          <div class="login__box">
+            <input
+              type="text"
+              id="uid"
+              name="uid"
+              placeholder="Enter User ID"
+              required
+              class="login__input"
+            />
+            <i class="ri-mail-fill"></i>
+          </div>
+
+          <div class="login__box">
+            <input
+              type="password"
+              placeholder="Enter Password"
+              id="password"
+              name="password"
+              required
+              class="login__input"
+            />
+            <i class="ri-lock-2-fill"></i>
+          </div>
+        </div>
+
+        <div class="login__check">
+          <div class="login__check-box">
+            <input type="checkbox" class="login__check-input" id="adminCheck" />
+            <label class="form-check-label" for="adminCheck"
+              >Are u an admin? Enable admin tools here</label
+            >
+          </div>
+
+          <!-- <a href="#" class="login__forgot">Forgot Password?</a> -->
+        </div>
+        <input type="hidden" name="role" id="role" value="user" />
+        <button type="submit" class="login__button">Authenticate</button>
+
+        <div class="login__register">
+          <small>Major Incident Management System Portal</small>
+        </div>
+      </form>
+
+      <script>
+        // Admin checkbox functionality - set role value
+        const adminCheckbox = document.getElementById('adminCheck');
+        const roleField = document.getElementById('role');
+
+        if (adminCheckbox) {
+          adminCheckbox.addEventListener('change', function () {
+            roleField.value = this.checked ? 'admin' : 'user';
+            console.log('Role updated to:', roleField.value);
+          });
+        }
+
+        // Client-side validation
+        function validateForm(event) {
+            const uid = document.getElementById('uid').value;
+            const password = document.getElementById('password').value;
+            const role = document.getElementById('role').value;
+
+            if (!uid || !password) {
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Validation Error',
+                    text: 'Please fill in all required fields',
+                    background: 'var(--card-background)',
+                    color: 'var(--text-primary)'
+                });
+                return false;
+            }
+            console.log('Form submitted with role:', role);
+            return true;
+        }
+
+        // Flash message handling
+        {% with messages = get_flashed_messages(with_categories = true) %}
+        {% if messages %}
+        {% for category, message in messages %}
+        Swal.fire({
+            icon: '{{ "error" if category == "danger" else "success" }}',
+            title: '{{ message }}',
+            showConfirmButton: false,
+            timer: 3000,
+            background: 'var(--card-background)',
+            color: 'var(--text-primary)'
+        });
+        {% endfor %}
+        {% endif %}
+        {% endwith %}
+      </script>
+    </div>
+  </body>
+</html>

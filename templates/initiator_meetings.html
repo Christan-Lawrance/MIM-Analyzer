@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <link rel="icon" type="image/png" href="/static/images/favicon.png">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Meeting Initiator</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+        }
+
+        :root {
+            --primary-color: #2563eb;
+            --secondary-color: #1e40af;
+            --accent-color: #3b82f6;
+            --background-color: #f0f9ff;
+            --card-background: #ffffff;
+            --text-primary: #1e293b;
+            --text-secondary: #64748b;
+        }
+
+        body {
+            background-color: var(--background-color);
+            color: var(--text-primary);
+            min-height: 100vh;
+        }
+
+        .header {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            padding: 1.5rem 1rem;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+
+        .header-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 1rem;
+        }
+
+        .header h1 {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: clamp(1.2rem, 4vw, 1.5rem);
+            line-height: 1.2;
+            margin-bottom: 0.3rem;
+        }
+
+        .header p {
+            color: #e2e8f0;
+            font-size: clamp(0.9rem, 2.5vw, 1.1rem);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 1rem;
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1rem;
+            flex-wrap: nowrap;
+        }
+
+        .header-text {
+            flex-grow: 1;
+            min-width: 0;
+            /* Allows text truncation */
+        }
+
+        .truncate {
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            display: block;
+        }
+
+
+        .header-buttons {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+            flex-shrink: 0;
+            margin-left: 1rem;
+        }
+
+        .home-link {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 1rem;
+            border-radius: 4px;
+            text-decoration: none;
+        }
+
+        .home-link:hover {
+            background-color: rgba(255, 255, 255, 0.1);
+        }
+
+        .home-link i {
+            font-size: 1.2rem;
+        }
+
+        .results-card {
+            background-color: var(--card-background);
+            border-radius: 12px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            overflow-x: auto;
+            margin-bottom: 1.5rem;
+        }
+
+        .results-table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+            min-width: 750px;
+        }
+
+        .results-table th {
+            background-color: #f8fafc;
+            padding: 1rem;
+            text-align: left;
+            font-weight: 600;
+            color: var(--text-secondary);
+            white-space: nowrap;
+        }
+
+        .results-table td {
+            padding: 1rem;
+            border-top: 1px solid #e2e8f0;
+            vertical-align: top;
+        }
+
+        .results-table tr:hover td {
+            background-color: #f8fafc;
+        }
+
+        .region {
+            display: inline-flex;
+            align-items: center;
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            font-size: 0.875rem;
+            font-weight: 500;
+            white-space: nowrap;
+        }
+
+        .region-color {
+            background-color: #f472b6;
+            color: white;
+        }
+
+        .click-button {
+            padding: 0.5rem 1rem;
+            background-color: #059669;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            white-space: nowrap;
+        }
+
+        .back-button {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.75rem 1.5rem;
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            text-decoration: none;
+            margin-bottom: 1.5rem;
+        }
+
+        .back-button:hover {
+            background-color: var(--secondary-color);
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 0.75rem;
+            }
+
+            .results-card {
+                border-radius: 8px;
+                margin: 0 -0.75rem;
+                width: calc(100% + 1.5rem);
+            }
+
+            .results-table td,
+            .results-table th {
+                padding: 0.75rem;
+            }
+
+            .badge {
+                padding: 0.25rem 0.5rem;
+                font-size: 0.75rem;
+            }
+
+            .click-button {
+                padding: 0.5rem;
+                font-size: 0.875rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .header {
+                padding: 1rem 0.75rem;
+            }
+
+            .header h1 {
+                font-size: 1.2rem;
+            }
+
+            .header p {
+                font-size: 0.9rem;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 1.1rem;
+                gap: 8px;
+            }
+
+            .header p {
+                font-size: 0.85rem;
+            }
+
+            .home-link {
+                padding: 0.4rem 0.8rem;
+                font-size: 0.9rem;
+            }
+
+            .home-link i {
+                font-size: 1rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .header h1 .fa-shield-alt {
+                display: none;
+            }
+
+            .truncate {
+                max-width: 200px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <header class="header">
+        <div class="header-content">
+            <div class="header-text">
+                <h1>
+                    <i class="fas fa-shield-alt"></i>
+                    <span class="truncate">MIM Meeting Search Engine: Meetings by {{ initiator }}</span>
+                </h1>
+                <p class="truncate">View all meetings managed by {{ initiator }}</p>
+            </div>
+            <div class="header-buttons">
+                <a href="/" class="home-link">
+                    <i class="fas fa-home"></i> Home
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <div class="container">
+
+        <div class="results-card">
+            <table class="results-table">
+                <thead>
+                    <tr>
+                        <th>Region</th>
+                        <th>Account</th>
+                        <th>Date</th>
+                        <th>Description</th>
+                        <th>Details</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for meeting in meetings %}
+                    <tr>
+                        <td>
+                            <span class="region region-color">
+                                {{ meeting.region }}
+                            </span>
+                        </td>
+                        <td>{{ meeting.account }}</td>
+                        <td>{{ meeting.date }}</td>
+                        <td>{{ meeting.problem_statement }}</td>
+                        <td>
+                            <button class="click-button" data-meeting-id="{{ meeting.meeting_id }}">
+                                <i class="fas fa-external-link-alt"></i>
+                                View
+                            </button>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+
+        document.addEventListener('DOMContentLoaded', function () {
+            const resultsBody = document.querySelector('.results-table tbody');
+            const errorContainer = document.createElement('div'); // Create errorContainer if it's not defined
+
+            // Add click handler for the entire results table using event delegation
+            resultsBody.addEventListener('click', function (e) {
+                // Check if clicked element is a view details button
+                if (e.target.closest('.click-button')) {
+                    const button = e.target.closest('.click-button');
+                    const meetingId = button.getAttribute('data-meeting-id');
+                    handleClick(meetingId, e);
+                }
+            });
+        });
+
+        async function handleClick(meetingId, event) {
+            try {
+                // Show loading state on the button
+                const button = event.target.closest('.click-button');
+                button.disabled = true;
+                button.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Loading...';
+
+                window.open(`/meeting/${meetingId}`, '_blank');
+
+            } catch (error) {
+                console.error('Error fetching meeting details:', error);
+
+                const errorContainer = document.querySelector('.container');
+                errorContainer.innerHTML = `
+                    <div class="error">
+                        <i class="fas fa-exclamation-circle"></i>
+                        Failed to fetch meeting details. Please try again.
+                    </div>
+                `;
+            } finally {
+                // Restore button state
+                const button = event.target.closest('.click-button');
+                button.disabled = false;
+                button.innerHTML = '<i class="fas fa-external-link-alt"></i> View';
+            }
+        }
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Privacy Notice - MIM Analyzer</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+          "Helvetica Neue", Arial, sans-serif;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+      }
+
+      .modal-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background-color: rgba(0, 0, 0, 0.5);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 1000;
+      }
+
+      .modal-container {
+        background: white;
+        border-radius: 12px;
+        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+        max-width: 700px;
+        width: 100%;
+        max-height: 85vh;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        animation: slideUp 0.3s ease-out;
+      }
+
+      @keyframes slideUp {
+        from {
+          opacity: 0;
+          transform: translateY(30px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+        .modal-header {
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-bottom: none;
+        }
+
+        .modal-header h1 {
+            font-size: 1.8rem;
+            margin-bottom: 5px;
+            font-weight: 600;
+        }
+
+        .modal-header p {
+            font-size: 0.95rem;
+            opacity: 0.95;
+        }      .modal-body {
+        flex: 1;
+        overflow-y: auto;
+        padding: 30px;
+        line-height: 1.8;
+        color: #333;
+      }
+
+      .modal-body p {
+        margin-bottom: 15px;
+        text-align: justify;
+      }
+
+      .modal-body h3 {
+        color: #667eea;
+        margin-top: 25px;
+        margin-bottom: 12px;
+        font-size: 1.1rem;
+        font-weight: 600;
+      }
+
+      .modal-body ul {
+        margin-left: 30px;
+        margin-bottom: 15px;
+      }
+
+      .modal-body li {
+        margin-bottom: 10px;
+        text-align: justify;
+      }
+
+      .notice-highlight {
+        background-color: #fff3cd;
+        border-left: 4px solid #ffc107;
+        padding: 15px;
+        margin-bottom: 20px;
+        border-radius: 4px;
+        font-weight: 500;
+        color: #856404;
+      }
+
+        .modal-footer {
+            padding: 15px 20px;
+            background-color: #f8f9fa;
+            border-top: 1px solid #dee2e6;
+            display: flex;
+            gap: 12px;
+            justify-content: flex-end;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 6px;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }        .btn-reject {
+            background-color: #7a9abb;
+            color: white;
+            opacity: 0.5;
+            cursor: not-allowed;
+            transition: all 0.3s ease;
+        }
+
+        .btn-reject:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .btn-reject:not(:disabled) {
+            opacity: 1;
+            cursor: pointer;
+        }
+
+        .btn-reject:not(:disabled):hover {
+            background-color: #6a8aaa;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(122, 154, 187, 0.3);
+        }
+
+        .btn-accept {
+            background-color: #28a745;
+            color: white;
+            opacity: 0.5;
+            cursor: not-allowed;
+            transition: all 0.3s ease;
+        }
+
+        .btn-accept:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .btn-accept:not(:disabled) {
+            opacity: 1;
+            cursor: pointer;
+        }
+
+        .btn-accept:not(:disabled):hover {
+            background-color: #218838;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(33, 136, 56, 0.3);
+        }
+
+        .scroll-hint {
+            text-align: center;
+            padding: 15px;
+            background-color: #e7f3ff;
+            border-radius: 6px;
+            color: #0066cc;
+            font-size: 0.9rem;
+            margin-top: 20px;
+            opacity: 1;
+            transition: opacity 0.3s ease;
+        }
+
+        .scroll-hint.hidden {
+            opacity: 0;
+            pointer-events: none;
+        }      /* Scrollbar styling */
+      .modal-body::-webkit-scrollbar {
+        width: 8px;
+      }
+
+      .modal-body::-webkit-scrollbar-track {
+        background: #f1f1f1;
+      }
+
+      .modal-body::-webkit-scrollbar-thumb {
+        background: #888;
+        border-radius: 4px;
+      }
+
+      .modal-body::-webkit-scrollbar-thumb:hover {
+        background: #555;
+      }
+
+      .icon {
+        margin-right: 8px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="modal-overlay">
+      <div class="modal-container">
+        <!-- Header -->
+        <div class="modal-header">
+          <h1>🔒 Privacy Notice</h1>
+          <p>
+            Important information about data protection and your
+            responsibilities
+          </p>
+        </div>
+
+        <!-- Body -->
+        <div class="modal-body">
+          <div class="notice-highlight">
+            ⚠️ This application contains personal data. By proceeding, you
+            acknowledge and agree to the following:
+          </div>
+
+          <h3><span class="icon">📋</span>Purpose of Access</h3>
+          <p>
+            The platform is provided for authorized business use only. Personal
+            data is processed to enable functionality, maintain security, and
+            comply with legal obligations.
+          </p>
+
+          <h3><span class="icon">✋</span>Your Responsibilities</h3>
+          <ul>
+            <li>
+              Do not use, share, or process personal data for any purpose other
+              than legitimate business needs.
+            </li>
+            <li>
+              Do not copy, download, or disclose personal data outside approved
+              channels.
+            </li>
+            <li>
+              Do not attempt to access data you are not authorized to view.
+            </li>
+          </ul>
+
+          <h3><span class="icon">⚖️</span>Legal and Policy Compliance</h3>
+          <p>
+            Misuse of personal data may result in disciplinary action and could
+            breach data protection laws (e.g., GDPR, CCPA). All activity is
+            monitored for compliance.
+          </p>
+
+          <h3><span class="icon">🛡️</span>Data Protection Principles</h3>
+          <p>
+            Handle all personal data with care, confidentiality, and integrity.
+            Report any suspected misuse or data breach immediately to the Data
+            Protection Officer at <strong>bastien.husson@capgemini.com</strong>.
+          </p>
+
+          <h3><span class="icon">✓</span>Acknowledgment</h3>
+          <p>
+            By clicking "Accept", you confirm that you have read and understood
+            this notice and agree to comply with all applicable data protection
+            requirements.
+          </p>
+
+          <div class="scroll-hint" id="scrollHint">
+            📜 Please scroll to the bottom to enable the buttons
+          </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="modal-footer">
+          <button class="btn btn-reject" id="rejectBtn" disabled>Reject</button>
+          <button class="btn btn-accept" id="acceptBtn" disabled>Accept</button>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const nextPage = "{{ next_page }}";
+      const modalBody = document.querySelector(".modal-body");
+      const acceptBtn = document.getElementById("acceptBtn");
+      const rejectBtn = document.getElementById("rejectBtn");
+      const scrollHint = document.getElementById("scrollHint");
+
+      // Check if user has scrolled to bottom
+      function checkScroll() {
+        // Allow 10px tolerance for browser rounding
+        const isAtBottom =
+          modalBody.scrollHeight - modalBody.scrollTop <=
+          modalBody.clientHeight + 10;
+
+        if (isAtBottom) {
+          // Enable buttons
+          acceptBtn.disabled = false;
+          rejectBtn.disabled = false;
+          scrollHint.classList.add("hidden");
+        }
+      }
+
+      // Listen for scroll events
+      modalBody.addEventListener("scroll", checkScroll);
+
+      // Also check on mouse wheel
+      modalBody.addEventListener("wheel", function () {
+        setTimeout(checkScroll, 50);
+      });
+
+      document
+        .getElementById("acceptBtn")
+        .addEventListener("click", function () {
+          if (this.disabled) return;
+
+          fetch("/acknowledge-privacy", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({
+              next_page: nextPage,
+            }),
+          })
+            .then((response) => response.json())
+            .then((data) => {
+              if (data.success) {
+                window.location.href = data.redirect;
+              } else {
+                alert("Error acknowledging privacy notice: " + data.error);
+              }
+            })
+            .catch((error) => {
+              console.error("Error:", error);
+              alert("An error occurred. Please try again.");
+            });
+        });
+
+      document
+        .getElementById("rejectBtn")
+        .addEventListener("click", function () {
+          if (this.disabled) return;
+
+          if (
+            confirm(
+              "You must accept the privacy notice to access this platform. Rejecting will log you out."
+            )
+          ) {
+            window.location.href = "/logout";
+          }
+        });
+
+      // Prevent closing by clicking outside
+      document
+        .querySelector(".modal-overlay")
+        .addEventListener("click", function (e) {
+          if (e.target === this) {
+            alert("You must accept or reject the privacy notice to proceed.");
+          }
+        });
+    </script>
+    </script>
+  </body>
+</html>

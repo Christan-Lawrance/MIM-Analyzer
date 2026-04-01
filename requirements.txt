@@ -1,0 +1,10 @@
+python-dotenv
+openai
+flask
+pymongo
+python-docx
+langchain
+langchain-text-splitters
+apscheduler
+azure-identity
+azure-keyvault-secrets

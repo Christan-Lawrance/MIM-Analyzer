@@ -1,0 +1,819 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/png" href="/static/images/favicon.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Meeting Details</title>
+    <link
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css"
+      rel="stylesheet"
+    />
+    <style>
+      /* Keeping the same CSS styles as before */
+      :root {
+        --primary-color: #2563eb;
+        --secondary-color: #1e40af;
+        --accent-color: #3b82f6;
+        --background-color: #f0f9ff;
+        --card-background: #ffffff;
+        --text-primary: #1e293b;
+        --text-secondary: #64748b;
+      }
+
+      * {
+        box-sizing: border-box;
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+        margin: 0;
+        padding: 0;
+      }
+
+      body {
+        background-color: var(--background-color);
+        color: var(--text-primary);
+        line-height: 1.6;
+      }
+
+      .header {
+        background: linear-gradient(
+          135deg,
+          var(--primary-color),
+          var(--secondary-color)
+        );
+        color: white;
+        padding: 1.5rem 0;
+        margin-bottom: 2rem;
+      }
+
+      .header-content {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 0 20px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+
+      .header-buttons {
+        display: flex;
+        gap: 1.5rem;
+        align-items: center;
+      }
+
+      .print-btn,
+      .home-link {
+        background: none;
+        border: none;
+        color: white;
+        font-size: 1rem;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.5rem 1rem;
+        border-radius: 4px;
+        text-decoration: none;
+      }
+
+      .print-btn:hover,
+      .home-link:hover {
+        background-color: rgba(255, 255, 255, 0.1);
+      }
+
+      .print-btn i,
+      .home-link i {
+        font-size: 1.2rem;
+      }
+
+      .print-btn:hover {
+        color: var(--accent-color);
+      }
+
+      .home-link:hover {
+        color: var(--accent-color);
+      }
+
+      .header button:hover {
+        color: var(--accent-color);
+      }
+
+      .container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 20px;
+      }
+
+      .card {
+        background-color: var(--card-background);
+        border-radius: 12px;
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        padding: 2rem;
+        margin-bottom: 2rem;
+      }
+
+      .section-title {
+        color: var(--primary-color);
+        font-size: 1.25rem;
+        font-weight: 600;
+        margin-bottom: 1rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+      }
+
+      /* Modified to ensure 4 items in a row */
+      .info-grid-4 {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 1rem;
+        margin-bottom: 1.5rem;
+      }
+
+      /* Regular info grid for other sections */
+      .info-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 1.5rem;
+        margin-bottom: 1.5rem;
+      }
+
+      @media (max-width: 1024px) {
+        .info-grid-4 {
+          grid-template-columns: repeat(2, 1fr);
+        }
+      }
+
+      @media (max-width: 640px) {
+        .info-grid-4 {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      .info-item {
+        background-color: #f8fafc;
+        padding: 1rem;
+        border-radius: 8px;
+      }
+
+      .info-label {
+        color: var(--text-secondary);
+        font-size: 0.875rem;
+        margin-bottom: 0.5rem;
+      }
+
+      .info-value {
+        color: var(--text-primary);
+        font-weight: 500;
+        word-break: break-word;
+      }
+
+      .tag-container {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+      }
+
+      .tag {
+        background-color: var(--accent-color);
+        color: white;
+        padding: 0.25rem 0.75rem;
+        border-radius: 9999px;
+        font-size: 0.875rem;
+      }
+
+      .participant-card {
+        background-color: #f8fafc;
+        padding: 1rem;
+        border-radius: 8px;
+        margin-bottom: 1rem;
+        font-size: 1rem;
+        line-height: 1.5;
+        /* smooth vertical spacing */
+      }
+
+      .participant-detail {
+        margin-bottom: 0.4rem;
+        /* soft spacing between lines */
+      }
+
+      .participant-detail b {
+        font-weight: 600;
+        margin-right: 0.3rem;
+      }
+
+      .participant-name {
+        font-weight: 600;
+        color: var(--primary-color);
+      }
+
+      .participant-role {
+        color: var(--text-secondary);
+        font-size: 0.875rem;
+      }
+
+      ul {
+        list-style-type: disc;
+        padding-left: 1.5rem;
+      }
+
+      li {
+        margin-bottom: 0.2 rem;
+      }
+
+      .loading-container {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        min-height: 200px;
+        font-size: 1.25rem;
+        color: var(--text-secondary);
+      }
+
+      .spinner {
+        margin-right: 0.5rem;
+        animation: spin 1s linear infinite;
+      }
+
+      @keyframes spin {
+        from {
+          transform: rotate(0deg);
+        }
+
+        to {
+          transform: rotate(360deg);
+        }
+      }
+
+      .error-container {
+        display: none;
+        background-color: #fee2e2;
+        border: 1px solid #dc2626;
+        color: #dc2626;
+        padding: 1rem;
+        border-radius: 8px;
+        margin-bottom: 1rem;
+      }
+
+      .content-container {
+        display: none;
+      }
+
+      @media print {
+        /* Hide the print button in the print version */
+        .print-btn {
+          display: none;
+        }
+
+        /* Ensure the body background is white for print */
+        body {
+          background-color: white;
+          color: black;
+        }
+
+        /* Adjust card styles for print (if needed) */
+        .card {
+          border: 1px solid #ddd;
+          padding: 1rem;
+        }
+
+        /* Adjust content for print */
+        .container {
+          padding: 0;
+        }
+
+        /* Remove any unnecessary margins or paddings */
+        .section-title {
+          font-size: 1.2rem;
+        }
+
+        .info-item {
+          padding: 0.5rem;
+        }
+
+        /* If there are any other elements you need to adjust, do so here */
+
+        .scorecard {
+          display: grid;
+          grid-template-columns: 1fr 1fr;
+          gap: 16px;
+          background-color: #f9f9f9;
+          padding: 20px;
+          border-radius: 10px;
+          border: 1px solid #e0e0e0;
+        }
+
+        .score-detail {
+          background: #ffffff;
+          padding: 12px 16px;
+          border-radius: 8px;
+          box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+          font-size: 15px;
+          color: #34495e;
+          display: flex;
+          align-items: center;
+          gap: 10px;
+        }
+
+        .score-detail b {
+          color: #2c3e50;
+          margin-right: 5px;
+        }
+
+        .score-icon {
+          font-size: 18px;
+        }
+
+        .score-high {
+          border-left: 4px solid #2ecc71; /* Green */
+        }
+
+        .score-medium {
+          border-left: 4px solid #f1c40f; /* Yellow */
+        }
+
+        .score-low {
+          border-left: 4px solid #e74c3c; /* Red */
+        }
+      }
+
+      .score-green {
+        background: #e6f9ed;
+        border-left: 6px solid #2ecc71;
+        color: #218838;
+      }
+
+      .score-yellow {
+        background: #fffbe6;
+        border-left: 6px solid #f1c40f;
+        color: #b7950b;
+      }
+
+      .score-red {
+        background: #fdeaea;
+        border-left: 6px solid #e74c3c;
+        color: #c0392b;
+      }
+    </style>
+  </head>
+
+  <body>
+    <header class="header">
+      <div class="header-content">
+        <div>
+          <h1><i class="fas fa-file-alt"></i> Meeting Details</h1>
+          <p><strong>Data generated by AI - GPT 4o model</strong></p>
+          <p>Incident Number: <span id="incidentNumber"></span></p>
+        </div>
+        <div class="header-buttons">
+          <a href="/" class="home-link"> <i class="fas fa-home"></i> Home </a>
+          <button class="print-btn" onclick="window.print()">
+            <i class="fas fa-print"></i> Print
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <div class="container">
+      <div id="loadingContainer" class="loading-container">
+        <i class="fas fa-circle-notch spinner"></i>
+        Loading meeting details...
+      </div>
+
+      <div id="errorContainer" class="error-container">
+        <i class="fas fa-exclamation-circle"></i>
+        <span id="errorMessage"></span>
+      </div>
+
+      <div id="contentContainer" class="content-container">
+        <div class="card">
+          <h2 class="section-title">
+            <i class="fas fa-info-circle"></i> Basic Information
+          </h2>
+          <div class="info-grid-4">
+            <div class="info-item">
+              <div class="info-label">Date</div>
+              <div class="info-value" id="date"></div>
+            </div>
+            <div class="info-item">
+              <div class="info-label">Total Participants</div>
+              <div class="info-value" id="totalParticipants"></div>
+            </div>
+            <div class="info-item">
+              <div class="info-label">Total Duration</div>
+              <div class="info-value" id="meetingDuration"></div>
+            </div>
+            <div class="info-item">
+              <div class="info-label">MIM Manager</div>
+              <div class="info-value" id="discussionInitiator"></div>
+            </div>
+          </div>
+          <div class="info-item">
+            <div class="info-label">Participants</div>
+            <div class="info-value" id="participantsList"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2 class="section-title">
+            <i class="fas fa-exclamation-triangle"></i> Problem Statement &
+            Summary
+          </h2>
+          <div class="info-item">
+            <div class="info-label">Problem Statement</div>
+            <div class="info-value" id="problemStatement"></div>
+          </div>
+
+          <div class="info-item">
+            <div class="info-label">Summary</div>
+            <div class="info-value" id="summary"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2 class="section-title">
+            <i class="fas fa-lightbulb"></i> Solution Discussion
+          </h2>
+          <div class="info-item">
+            <div class="info-label"><strong>Proposed Solutions</strong></div>
+            <ul id="proposedSolutions"></ul>
+          </div>
+          <div class="info-item">
+            <div class="info-label"><strong>Considered Solutions</strong></div>
+            <ul id="appreciatedSolutions"></ul>
+          </div>
+          <div class="info-item">
+            <div class="info-label"><strong>Agreed Resolution</strong></div>
+            <ul id="agreedResolution"></ul>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2 class="section-title">
+            <i class="fas fa-users"></i> Participants Involvement
+          </h2>
+          <div id="participantsInvolvement"></div>
+        </div>
+
+        <!-- Participants Engagement Card -->
+
+        <div class="card">
+          <h2 class="section-title">
+            <i class="fas fa-user-friends"></i> Participants Engagement
+          </h2>
+          <div class="info-grid">
+            <div class="info-item">
+              <div class="info-label">Active Participants</div>
+              <ul id="activeParticipants"></ul>
+            </div>
+            <div class="info-item">
+              <div class="info-label">Passive Participants</div>
+              <ul id="passiveParticipants"></ul>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2 class="section-title">
+            <i class="fas fa-chart-line"></i> Meeting Effectiveness
+          </h2>
+          <div class="info-grid">
+            <div class="info-item">
+              <div class="info-label">Discussion Effectiveness</div>
+              <div class="info-value" id="discussionEffectiveness"></div>
+            </div>
+            <div class="info-item">
+              <div class="info-label">Agenda Alignment</div>
+              <div class="info-value" id="agendaAlignment"></div>
+            </div>
+            <div class="info-item">
+              <div class="info-label">Solution Alignment</div>
+              <div class="info-value" id="solutionAlignment"></div>
+            </div>
+            <div class="info-item">
+              <div class="info-label">Solutions Quality</div>
+              <div class="info-value" id="solutionsQuality"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2 class="section-title">
+            <i class="fas fa-users"></i> MIM Scorecard
+          </h2>
+          <div id="mimScorecard"></div>
+        </div>
+      </div>
+    </div>
+    <script>
+      async function fetchMeetingDetails() {
+        const meetingId = window.location.pathname.split("/").pop();
+        const loadingContainer = document.getElementById("loadingContainer");
+        const contentContainer = document.getElementById("contentContainer");
+        const errorContainer = document.getElementById("errorContainer");
+        const errorMessage = document.getElementById("errorMessage");
+
+        try {
+          clearContent();
+          loadingContainer.style.display = "flex";
+          contentContainer.style.display = "none";
+          errorContainer.style.display = "none";
+
+          const response = await fetch("/api/meeting-details", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({ meetingId }),
+          });
+
+          const textData = await response.text();
+          console.log("Raw response:", textData);
+
+          let data;
+          try {
+            data = JSON.parse(textData);
+            console.log("JSON DATA:", data);
+          } catch (e) {
+            console.error("JSON Parse Error:", e);
+            throw new Error("Invalid response format from server");
+          }
+
+          if (!response.ok) {
+            throw new Error(data.error || "Failed to fetch meeting details");
+          }
+
+          if (!data || Object.keys(data).length === 0) {
+            throw new Error("No data found for this meeting ID");
+          }
+
+          if (data._id && data._id.$oid) {
+            data._id = data._id.$oid;
+          }
+
+          populateData(data);
+          contentContainer.style.display = "block";
+        } catch (error) {
+          console.error("Error:", error);
+          errorMessage.textContent =
+            error.message || "An unexpected error occurred";
+          errorContainer.style.display = "block";
+          contentContainer.style.display = "none";
+        } finally {
+          loadingContainer.style.display = "none";
+        }
+      }
+
+      function clearContent() {
+        document.getElementById("proposedSolutions").innerHTML = "";
+        document.getElementById("appreciatedSolutions").innerHTML = "";
+        document.getElementById("agreedResolution").innerHTML = "";
+        document.getElementById("participantsInvolvement").innerHTML = "";
+      }
+
+      function populateList(elementId, items, emptyMsg) {
+        const ul = document.getElementById(elementId);
+        ul.innerHTML = "";
+        if (!items || items.length === 0) {
+          const li = document.createElement("li");
+          li.innerHTML = `<strong>${emptyMsg}</strong>`;
+          ul.appendChild(li);
+          return;
+        }
+        items.forEach((item) => {
+          const li = document.createElement("li");
+          li.textContent = item;
+          ul.appendChild(li);
+        });
+      }
+
+      function populateData(data) {
+        // Header
+        document.getElementById("incidentNumber").textContent =
+          data.incident_number || "N/A";
+
+        // Basic Information
+        document.getElementById("date").textContent = data.date || "N/A";
+        document.getElementById("totalParticipants").textContent =
+          data.total_participants || "N/A";
+        document.getElementById("meetingDuration").textContent =
+          data.meeting_duration || "N/A";
+        document.getElementById("discussionInitiator").textContent =
+          data.discussion_initiator || "N/A";
+        // document.getElementById('participantsList').textContent = (data.participants_names || []).join(', ') || 'N/A';
+        document.getElementById("participantsList").textContent =
+          (data.participants || [])
+
+            .map((name) => name.replace(/,/g, "")) // remove commas from each name
+
+            .join(", ") || "N/A";
+
+        // Problem Statement & Summary
+        document.getElementById("problemStatement").textContent =
+          data.problem_statement || "N/A";
+        document.getElementById("summary").textContent = data.summary || "N/A";
+
+        // Solution Discussion
+        populateList(
+          "proposedSolutions",
+          data?.proposed_solutions,
+          "No Proposed Solutions"
+        );
+        populateList(
+          "appreciatedSolutions",
+          data?.appreciated_solutions,
+          "No Considered Solutions"
+        );
+        populateList(
+          "agreedResolution",
+          data?.agreed_resolution,
+          "No Agreed Solutions"
+        );
+
+        // Participants Involvement
+        const participantsContainer = document.getElementById(
+          "participantsInvolvement"
+        );
+        participantsContainer.innerHTML = "";
+
+        if (
+          Array.isArray(data.participants_involvement) &&
+          data.participants_involvement.length > 0
+        ) {
+          data.participants_involvement.forEach((involvement) => {
+            const div = document.createElement("div");
+            div.className = "participant-card";
+
+            div.innerHTML = `
+                        <div class="participant-name">${
+                          involvement.participant_name || "Unknown"
+                        }</div>
+                        <div class="participant-detail"><b>Summary of Discussions:</b> ${
+                          involvement.summary_of_discussions ||
+                          "No summary available"
+                        }</div>
+                        <div class="participant-detail"><b>Contribution:</b> ${
+                          involvement.contribution_type ||
+                          involvement.behavior ||
+                          "Not specified"
+                        }</div>
+                        <div class="participant-detail"><b>Justification:</b> ${
+                          involvement.justification || "Not specified"
+                        }</div>
+                        <div class="participant-detail"><b>Speaking Duration:</b> ${
+                          involvement.speaking_duration || "Not specified"
+                        }</div>
+                    `;
+
+            participantsContainer.appendChild(div);
+          });
+        } else {
+          participantsContainer.innerHTML =
+            '<div class="info-value">No participant information available</div>';
+        }
+
+        // Participants Engagement
+        if (data.participants_engagement) {
+          populateList(
+            "activeParticipants",
+            data.participants_engagement?.active,
+            "No active participants"
+          );
+          populateList(
+            "passiveParticipants",
+            data.participants_engagement?.passive,
+            "No passive participants"
+          );
+        } else {
+          populateList("activeParticipants", []);
+          populateList("passiveParticipants", []);
+        }
+
+        // Meeting Effectiveness
+        document.getElementById("discussionEffectiveness").textContent =
+          data.discussion_effectiveness || "N/A";
+        document.getElementById("agendaAlignment").textContent =
+          data.agenda_alignment || "N/A";
+        document.getElementById("solutionAlignment").textContent =
+          data.solution_alignment || "N/A";
+        document.getElementById("solutionsQuality").textContent =
+          data.solutions_quality || "N/A";
+
+        // MIM Scorecard Display
+        const scorecardContainer = document.getElementById("mimScorecard");
+        scorecardContainer.innerHTML = "";
+
+        if (data.mim_score) {
+          const scorecard = data.mim_score;
+          const div = document.createElement("div");
+          div.className = "scorecard";
+
+          // Helper to get color class based on score value
+          function getScoreColorClass(val) {
+            if (val === 1 || val === "1" || val === "1.0") return "score-green";
+            if (val === 0.5 || val === "0.5") return "score-yellow";
+            if (val === 0 || val === "0") return "score-red";
+            return "";
+          }
+          // Helper for bonus point: +1 green, 0 red
+          function getBonusColorClass(val) {
+            if (val === 1 || val === "1" || val === "+1" || val === "+1.0")
+              return "score-green";
+            if (val === 0 || val === "0" || val === "0.0") return "score-red";
+            return "";
+          }
+          // Helper for malus point: -1 red, 0 yellow
+          function getMalusColorClass(val) {
+            if (val === -1 || val === "-1" || val === "-1.0")
+              return "score-red";
+            if (val === 0 || val === "0" || val === "0") return "score-green";
+            return "";
+          }
+          // Helper for final score: >=4 green, 2-4 yellow, <2 red
+          function getFinalScoreColorClass(val) {
+            const num = parseFloat(val);
+            if (!isNaN(num)) {
+              if (num >= 4) return "score-green";
+              if (num >= 2 && num < 4) return "score-yellow";
+              if (num < 2) return "score-red";
+            }
+            return "";
+          }
+                    
+          div.innerHTML = `  
+                    <div class="score-detail ${getScoreColorClass(
+                                scorecard.contribution_quality_score
+                              )}"><b>Participants Contribution Score:</b> ${
+            scorecard.contribution_quality_score ?? "N/A"
+          }</div>        
+                    <div class="score-detail ${getScoreColorClass(
+                      scorecard.discussion_effectiveness_score
+                    )}"><b>Discussion Effectiveness Score:</b> ${
+            scorecard.discussion_effectiveness_score ?? "N/A"
+          }</div>
+                    <div class="score-detail ${getScoreColorClass(
+                      scorecard.solution_quality_score
+                    )}"><b>Solution Quality Score:</b> ${
+            scorecard.solution_quality_score ?? "N/A"
+          }</div>
+                    <div class="score-detail ${getScoreColorClass(
+                      scorecard.solution_alignment_score
+                    )}"><b>Solution Alignment Score:</b> ${
+            scorecard.solution_alignment_score ?? "N/A"
+          }</div>
+                    <div class="score-detail ${getScoreColorClass(
+                      scorecard.agenda_alignment_score
+                    )}"><b>Agenda Alignment Score:</b> ${
+            scorecard.agenda_alignment_score ?? "N/A"
+          }</div>
+                    <div class="score-detail ${getBonusColorClass(
+                      scorecard.bonus_point
+                    )}"><b>Bonus Point:</b> ${
+            scorecard.bonus_point ?? "N/A"
+          }</div>
+                    <div class="score-detail ${getMalusColorClass(
+                      scorecard.malus_point
+                    )}"><b>Malus Point:</b> ${
+            scorecard.malus_point ?? "N/A"
+          }</div>
+                    <div class="score-detail ${getFinalScoreColorClass(
+                      scorecard.final_score
+                    )}"><b>Final Score:</b> ${
+            scorecard.final_score ?? "N/A"
+          }</div>
+                    <div class="score-detail ${getFinalScoreColorClass(
+                      scorecard.final_score
+                    )}"><b>Final Score Explanation:</b> ${
+            scorecard.final_score_explanation || "No explanation provided"
+          }</div>
+                `;
+
+          scorecardContainer.appendChild(div);
+        } else {
+          scorecardContainer.innerHTML =
+            '<div class="info-value">No MIM scorecard data available</div>';
+        }
+      }
+
+      // Add event listener for page load
+      document.addEventListener("DOMContentLoaded", fetchMeetingDetails);
+
+      // Adding the print functionality
+      function printPage() {
+        window.print();
+      }
+    </script>
+
+    <!-- AI-generated content disclaimer -->
+    <footer
+      style="
+        text-align: center;
+        color: #64748b;
+        font-size: 0.95rem;
+        margin: 2rem 0 1rem 0;
+      "
+    >
+      <span>AI-generated content. May require human oversight.</span>
+    </footer>
+  </body>
+</html>

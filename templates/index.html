@@ -1,0 +1,1841 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/png" href="/static/images/favicon.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>MIM Call Analyzer</title>
+    <link
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css"
+      rel="stylesheet"
+    />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.sheetjs.com/xlsx-0.20.0/package/dist/xlsx.full.min.js"></script>
+    <style>
+      * {
+        box-sizing: border-box;
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+        margin: 0;
+        padding: 0;
+      }
+
+      :root {
+        --primary-color: #2563eb;
+        --secondary-color: #1e40af;
+        --accent-color: #3b82f6;
+        --background-color: #f0f9ff;
+        --card-background: #ffffff;
+        --text-primary: #1e293b;
+        --text-secondary: #64748b;
+      }
+
+      body {
+        background-color: var(--background-color);
+        color: var(--text-primary);
+        min-height: 100vh;
+        animation: fadeIn 0.6s ease-in;
+      }
+
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+        }
+        to {
+          opacity: 1;
+        }
+      }
+
+      @keyframes slideDown {
+        from {
+          opacity: 0;
+          transform: translateY(-30px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      @keyframes slideUp {
+        from {
+          opacity: 0;
+          transform: translateY(30px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      @keyframes scaleIn {
+        from {
+          opacity: 0;
+          transform: scale(0.95);
+        }
+        to {
+          opacity: 1;
+          transform: scale(1);
+        }
+      }
+
+      .header {
+        background: linear-gradient(
+          135deg,
+          var(--primary-color),
+          var(--secondary-color)
+        );
+        color: white;
+        padding: 1.5rem 1rem;
+        margin-bottom: 1.5rem;
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        animation: slideDown 0.8s ease-out;
+      }
+
+      .header-content {
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: 0 1.5rem;
+        position: relative;
+      }
+
+      .header h1 {
+        font-size: clamp(1.2rem, 4vw, 2rem);
+        margin-bottom: 0.5rem;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        line-height: 1.2;
+      }
+
+      .header p {
+        color: #e2e8f0;
+        font-size: clamp(0.9rem, 2.5vw, 1.1rem);
+      }
+
+      .container {
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: 0 1.5rem;
+        position: relative;
+      }
+
+      /* Blur overlay */
+      body::before {
+        content: "";
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0);
+        backdrop-filter: blur(0px);
+        opacity: 0;
+        pointer-events: none;
+        transition:
+          opacity 0.4s ease,
+          backdrop-filter 0.4s ease;
+        z-index: 10;
+      }
+
+      body.search-focused::before {
+        opacity: 1;
+        backdrop-filter: blur(8px);
+      }
+
+      body.search-focused .header,
+      body.search-focused .results-card {
+        filter: blur(5px);
+        transition: filter 0.4s ease;
+      }
+
+      .search-card {
+        background-color: var(--card-background);
+        border-radius: 12px;
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        padding: 1.5rem;
+        margin-bottom: 1.5rem;
+        animation: scaleIn 0.8s ease-out 0.2s backwards;
+        transition:
+          transform 0.3s ease,
+          box-shadow 0.3s ease,
+          z-index 0s;
+        position: relative;
+        z-index: 1;
+      }
+
+      body.search-focused .search-card {
+        transform: translateY(-2px);
+        box-shadow: 0 12px 24px -4px rgba(37, 99, 235, 0.3);
+        z-index: 20;
+      }
+
+      .search-card {
+        padding: 1.5rem;
+        /* Increased from 1.5rem to match container */
+        /* Add this to fill container width */
+        margin-left: -1.5rem;
+        margin-right: -1.5rem;
+        width: calc(100% + 3rem);
+      }
+
+      .filters-container {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 1rem;
+        margin-bottom: 1.5rem;
+      }
+
+      .filter-group {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+      }
+
+      .filter-group label {
+        font-size: 0.875rem;
+        font-weight: 600;
+        color: var(--text-secondary);
+      }
+
+      .filter-select,
+      .filter-date {
+        width: 100%;
+        padding: 0.75rem;
+        border: 2px solid #e2e8f0;
+        border-radius: 8px;
+        font-size: 0.875rem;
+        background-color: white;
+        transition: all 0.3s ease;
+      }
+
+      .search-container {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+
+      #searchInput {
+        flex: 1;
+        min-width: 200px;
+        padding: 0.75rem;
+        font-size: 1rem;
+        border: 2px solid #e2e8f0;
+        border-radius: 8px;
+      }
+
+      #searchButton {
+        padding: 0.75rem 1.5rem;
+        white-space: nowrap;
+        background-color: var(--primary-color);
+        color: white;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        font-size: 1rem;
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        transition: all 0.3s ease;
+      }
+
+      #searchButton:hover {
+        background-color: var(--secondary-color);
+        transform: translateY(-1px);
+      }
+
+      #searchButton:disabled {
+        background-color: var(--text-secondary);
+        cursor: not-allowed;
+        transform: none;
+      }
+
+      .results-card {
+        background-color: var(--card-background);
+        border-radius: 12px;
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        overflow-x: auto;
+        margin-bottom: 1.5rem;
+        animation: slideUp 0.8s ease-out 0.4s backwards;
+      }
+
+      .results-table {
+        width: 100%;
+        border-collapse: separate;
+        border-spacing: 0;
+        min-width: 750px;
+      }
+
+      .results-table th {
+        background-color: #f8fafc;
+        text-align: center;
+        font-weight: 600;
+        color: var(--text-secondary);
+        white-space: nowrap;
+      }
+
+      .results-table td {
+        border-top: 1px solid #e2e8f0;
+        vertical-align: top;
+      }
+
+      .results-table th,
+      .results-table td {
+        padding: 0.75rem;
+      }
+
+      .results-table td:nth-child(6),
+      .results-table th:nth-child(6) {
+        text-align: center;
+      }
+
+      .results-table td:nth-child(3) {
+        text-align: center;
+      }
+
+      .results-table tr:hover td {
+        background-color: #f8fafc;
+      }
+
+      .region {
+        display: inline-flex;
+        align-items: center;
+        padding: 0.25rem 0.75rem;
+        border-radius: 9999px;
+        font-size: 0.875rem;
+        font-weight: 500;
+        white-space: nowrap;
+      }
+
+      .region-color {
+        background-color: #f472b6;
+        color: white;
+      }
+
+      .click-button {
+        padding: 0.5rem 1rem;
+        background-color: #059669;
+        color: white;
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+        font-weight: 500;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        white-space: nowrap;
+        transition: all 0.3s ease;
+      }
+
+      .click-button:hover {
+        background-color: #047857;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 8px rgba(5, 150, 105, 0.3);
+      }
+
+      .click-button:active {
+        transform: translateY(0);
+      }
+
+      .plot-container .pie text {
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif !important;
+        font-size: 12px !important;
+        font-weight: 500 !important;
+      }
+
+      .plot-container .slice path {
+        stroke: var(--card-background) !important;
+        stroke-width: 2px !important;
+      }
+
+      .loading {
+        text-align: center;
+        padding: 2rem;
+        color: var(--text-secondary);
+      }
+
+      .error {
+        color: #dc2626;
+        padding: 1rem;
+        margin: 1rem 0;
+        border: 1px solid #dc2626;
+        border-radius: 8px;
+        background-color: #fee2e2;
+      }
+
+      .plot-container .legend text {
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif !important;
+        fill: var(--text-primary) !important;
+      }
+
+      .plot-container .legendtitle {
+        display: none;
+      }
+
+      .discussion-link {
+        color: var(--primary-color);
+        text-decoration: underline;
+        font-weight: 500;
+        cursor: pointer;
+      }
+
+      .discussion-link:hover {
+        color: var(--accent-color);
+        text-decoration: none;
+      }
+
+      .upload-button {
+        padding: 0.75rem 1.5rem;
+        white-space: nowrap;
+        background-color: var(--primary-color);
+        color: white;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        font-size: 1rem;
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        transition: all 0.3s ease;
+        text-decoration: none;
+      }
+
+      .upload-button:hover {
+        background-color: var(--secondary-color);
+        transform: translateY(-1px);
+      }
+
+      .upload-transcripts {
+        text-align: center;
+        margin: 1.5rem 0;
+      }
+
+      .upload-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 0.75rem 1.5rem;
+        background-color: var(--primary-color);
+        color: white;
+        border-radius: 8px;
+        text-decoration: none;
+        font-weight: 600;
+        transition: all 0.3s ease;
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+      }
+
+      .upload-link:hover {
+        background-color: var(--secondary-color);
+        transform: translateY(-1px);
+        box-shadow: 0 6px 8px -1px rgba(0, 0, 0, 0.1);
+      }
+
+      .upload-link i {
+        font-size: 1rem;
+      }
+
+      .delete-button {
+        padding: 0.5rem 1rem;
+        background-color: #dc2626;
+        color: white;
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+        font-weight: 500;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        white-space: nowrap;
+        transition: all 0.3s ease;
+      }
+
+      .delete-button:hover {
+        background-color: #b91c1c;
+        transform: translateY(-1px);
+      }
+
+      .delete-button:disabled {
+        background-color: #64748b;
+        cursor: not-allowed;
+        transform: none;
+      }
+
+      .search-card,
+      .results-card {
+        margin-left: -1.5rem;
+        margin-right: -1.5rem;
+        width: calc(100% + 3rem);
+      }
+
+      .chart-card canvas {
+        width: 100% !important;
+        height: 350px !important;
+        max-width: 100%;
+        margin: 0 auto;
+        display: block;
+        padding: 15px;
+      }
+
+      .chartjs-legend {
+        list-style: none;
+        padding-left: 0;
+        margin-top: 20px;
+        position: absolute;
+        right: 15px !important;
+        top: 50%;
+        transform: translateY(-50%);
+        width: 35% !important;
+        max-height: 70% !important;
+        overflow-y: auto;
+      }
+
+      .chartjs-legend li {
+        display: flex;
+        align-items: center;
+        margin-bottom: 12px;
+        font-size: 14px;
+      }
+
+      .chartjs-legend li span {
+        display: inline-block;
+        width: 12px;
+        height: 12px;
+        margin-right: 8px;
+        border-radius: 50%;
+      }
+
+      @media (max-width: 768px) {
+        .search-card,
+        .results-card {
+          margin-left: -1rem;
+          margin-right: -1rem;
+          width: calc(100% + 2rem);
+        }
+      }
+
+      .charts-container {
+        margin-left: -1.5rem;
+        margin-right: -1.5rem;
+        width: calc(100% + 3rem);
+        padding: 0;
+      }
+
+      #uploadButton {
+        background-color: #008cba;
+        color: white;
+        border: none;
+        padding: 10px 20px;
+        border-radius: 4px;
+        cursor: pointer;
+        font-size: 16px;
+      }
+
+      #uploadButton:hover {
+        background-color: #007bb5;
+      }
+
+      @media (max-width: 768px) {
+        .container {
+          padding: 0 1rem;
+        }
+
+        .search-card {
+          margin-left: -1rem;
+          margin-right: -1rem;
+          width: calc(100% + 2rem);
+        }
+
+        .filters-container {
+          grid-template-columns: 1fr;
+        }
+
+        #searchInput {
+          width: 100%;
+        }
+
+        #searchButton {
+          width: 100%;
+          justify-content: center;
+        }
+
+        .results-card {
+          border-radius: 8px;
+          margin: 0 -0.75rem;
+          width: calc(100% + 1.5rem);
+        }
+
+        .results-table td,
+        .results-table th {
+          padding: 0.75rem;
+        }
+
+        .badge {
+          padding: 0.25rem 0.5rem;
+          font-size: 0.75rem;
+        }
+
+        .click-button {
+          padding: 0.5rem;
+          font-size: 0.875rem;
+        }
+      }
+
+      @media (max-width: 480px) {
+        .header {
+          padding: 1rem 0.75rem;
+        }
+
+        .header h1 {
+          font-size: 1.2rem;
+        }
+
+        .header p {
+          font-size: 0.9rem;
+        }
+      }
+
+      .charts-container {
+        display: flex;
+        flex-direction: row;
+        justify-content: space-between;
+        align-items: stretch;
+        margin-bottom: 1.5rem;
+        gap: 1.5rem;
+        background: transparent;
+      }
+
+      .chart-card {
+        background-color: var(--card-background);
+        border-radius: 12px;
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        padding: 1.5rem;
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        width: 50%;
+        min-height: 400px;
+        position: relative;
+        margin: 0;
+      }
+
+      #regionChart,
+      #categoryChart {
+        width: 100%;
+        max-height: 300px;
+      }
+
+      #regionChart,
+      #categoryChart {
+        height: 380px !important;
+        max-height: none !important;
+      }
+
+      @media (max-width: 768px) {
+        .charts-container {
+          flex-direction: column;
+          gap: 1rem;
+          padding: 0 1rem;
+        }
+
+        .chart-card {
+          width: 100%;
+          height: auto;
+          padding: 1rem;
+        }
+
+        .chart-card canvas {
+          height: 300px !important;
+          padding: 10px;
+        }
+
+        .chartjs-legend {
+          position: relative !important;
+          right: 0 !important;
+          width: 100% !important;
+          margin-top: 15px;
+        }
+
+        #regionChart,
+        #categoryChart {
+          height: 320px !important;
+        }
+      }
+
+      .chart-card canvas {
+        image-rendering: -moz-crisp-edges;
+        image-rendering: -webkit-optimize-contrast;
+        image-rendering: crisp-edges;
+        -ms-interpolation-mode: nearest-neighbor;
+      }
+
+      .chartjs-legend li {
+        text-shadow: 0 0 1px rgba(255, 255, 255, 0.5);
+      }
+      .logout-button {
+        background: #1f6ce9; /* Vibrant blue, different from header */
+        color: #fff;
+        border: 2px solid #1f6ce9;
+        border-radius: 8px;
+        padding: 0.5rem 1.25rem;
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        text-decoration: none;
+        box-shadow: 0 2px 6px -2px rgba(0, 0, 0, 0.08);
+        transition:
+          background 0.2s,
+          color 0.2s,
+          border 0.2s;
+      }
+
+      .logout-button:hover,
+      .logout-button:focus {
+        background: #2563eb; /* Slightly darker blue on hover */
+        color: #fff;
+        border: 2px solid #2563eb;
+        text-decoration: none;
+      }
+
+      .logout-button i {
+        color: inherit;
+      }
+      .download-button {
+        padding: 0.75rem 1.5rem;
+        background-color: #28a745;
+        color: white;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        font-size: 1rem;
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        transition: all 0.3s ease;
+      }
+
+      .download-button:hover {
+        background-color: #218838;
+        transform: translateY(-1px);
+      }
+
+      .results-table th:nth-child(4),
+      .results-table th:nth-child(6) {
+        cursor: pointer;
+        user-select: none;
+      }
+
+      .results-table th:nth-child(4):hover,
+      .results-table th:nth-child(6):hover {
+        background-color: #f1f5f9;
+      }
+
+      .sort-indicator {
+        margin-left: 5px;
+        font-weight: bold;
+      }
+
+      #tableControls {
+        display: none;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 10px;
+        padding: 0 0.5rem;
+      }
+
+      .pagination-controls {
+        display: none;
+        justify-content: center;
+        align-items: center;
+        gap: 1rem;
+        padding: 1rem;
+        background-color: var(--card-background);
+        border-radius: 8px;
+        margin: 1rem 0;
+      }
+
+      .pagination-controls button {
+        padding: 0.5rem 1.5rem;
+        background-color: var(--primary-color);
+        color: white;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        transition: all 0.3s ease;
+      }
+
+      .pagination-controls button:hover:not(:disabled) {
+        background-color: var(--secondary-color);
+        transform: translateY(-1px);
+      }
+
+      .pagination-controls button:disabled {
+        background-color: #94a3b8;
+        cursor: not-allowed;
+        opacity: 0.5;
+      }
+
+      .pagination-info {
+        font-weight: 600;
+        color: var(--text-primary);
+        font-size: 1rem;
+      }
+
+      .sort-instructions {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 12px;
+        background-color: #f8fafc;
+        border-radius: 6px;
+        border-left: 3px solid var(--primary-color);
+        transition: all 0.2s ease;
+      }
+
+      .sort-instructions i {
+        color: var(--primary-color);
+      }
+
+      .sort-instructions:hover {
+        background-color: #f1f5f9;
+      }
+
+      @media (max-width: 768px) {
+        #tableControls {
+          flex-direction: column;
+          align-items: flex-start;
+          gap: 10px;
+        }
+
+        .sort-instructions {
+          font-size: 0.75rem;
+          width: 100%;
+          box-sizing: border-box;
+        }
+
+        #downloadExcel {
+          width: 100%;
+          justify-content: center;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <header class="header">
+      <div class="header-content" style="position: relative">
+        <h1>
+          <i class="fas fa-shield-alt"></i>
+          MIM Meeting Search Engine: Elevate Your Incident Management Insights
+        </h1>
+        <p>Empowering Teams to Navigate Incidents with Precision and Clarity</p>
+        <div
+          style="position: absolute; top: 24px; right: 32px; text-align: right"
+        >
+          <div style="margin-bottom: 8px; font-size: 0.9rem">
+            <i class="fas fa-user-circle" style="margin-right: 6px"></i>
+            <span>{{ user_email }}</span>
+          </div>
+          <a href="/logout" class="logout-button">
+            <i class="fas fa-sign-out-alt me-2"></i> Logout
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <div class="container">
+      <!--Search Card-->
+
+      <div class="search-card">
+        <div class="filters-container">
+          <div class="filter-group">
+            <label for="regionFilter">Region</label>
+            <select id="regionFilter" class="filter-select">
+              <option value="">All Regions</option>
+              {% for region in regions %}
+              <option value="{{region}}">{{region}}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="filter-group">
+            <label for="fromDate">From Date</label>
+            <input
+              type="date"
+              id="fromDate"
+              class="filter-date"
+              placeholder="Select date"
+            />
+          </div>
+          <div class="filter-group">
+            <label for="toDate">To Date</label>
+            <input
+              type="date"
+              id="toDate"
+              class="filter-date"
+              placeholder="Select date"
+            />
+          </div>
+        </div>
+
+        <div class="search-container">
+          <input
+            type="text"
+            id="searchInput"
+            placeholder="What are you looking for? Describe the incident here (e.g., server outage, login issues)..."
+          />
+
+          <button id="searchButton">
+            <i class="fas fa-search"></i>
+            Search
+          </button>
+          {% if 'upload' in roles %}
+          <a href="/upload" class="upload-button" target="_blank">
+            <i class="fas fa-upload"></i>
+            Upload Transcript
+          </a>
+          {% endif %}
+        </div>
+        <div
+          id="loadingIndicator"
+          style="display: none; text-align: center; margin-top: 1rem"
+        >
+          <i
+            class="fas fa-spinner fa-spin"
+            style="font-size: 1.5rem; color: var(--primary-color)"
+          ></i>
+          <p>Fetching results...</p>
+        </div>
+
+        <div id="errorContainer"></div>
+      </div>
+
+      <!--Chart Card-->
+
+      <div id="charts" style="display: none" class="charts-container">
+        <div class="chart-card">
+          <h3 class="chart-title">Incidents by Region</h3>
+          <canvas id="regionChart"></canvas>
+        </div>
+        <div class="chart-card">
+          <h3 class="chart-title">Incidents by Category</h3>
+          <canvas id="categoryChart"></canvas>
+        </div>
+      </div>
+
+      <!--Results Card-->
+
+      <div class="results-card">
+        <!-- Pagination Controls Top -->
+        <div class="pagination-controls" id="paginationTop">
+          <button id="prevBtnTop">
+            <i class="fas fa-chevron-left"></i>
+            Previous
+          </button>
+          <span class="pagination-info" id="pageInfoTop">Page 1 of 1</span>
+          <button id="nextBtnTop">
+            Next
+            <i class="fas fa-chevron-right"></i>
+          </button>
+        </div>
+
+        <div
+          id="tableControls"
+          style="
+            display: none;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+          "
+        >
+          <div
+            class="sort-instructions"
+            style="color: #64748b; font-size: 0.875rem"
+          >
+            <i class="fas fa-info-circle"></i> Click on Date or Score headers to
+            sort
+          </div>
+          <button id="downloadExcel" class="download-button">
+            <i class="fas fa-download"></i> Download Excel
+          </button>
+        </div>
+        <table class="results-table">
+          <thead>
+            <tr>
+              <th>Region</th>
+              <th>Incident</th>
+
+              <th>
+                Account
+                <select
+                  id="accountFilter"
+                  class="filter-select"
+                  style="
+                    margin-left: 8px;
+                    width: 120px;
+                    font-size: 0.75rem;
+                    padding: 4px 6px;
+                  "
+                >
+                  <option value="">All</option>
+                  {% for account in accounts %}
+                  <option value="{{account}}">{{account}}</option>
+                  {% endfor %}
+                </select>
+              </th>
+
+              <th>Date(YYYY/MM/DD)</th>
+              <th>Description</th>
+              <th>MIM Score</th>
+              <th>MIM Manager</th>
+              <th>Details</th>
+              {% if 'delete' in roles %}
+              <th>Action</th>
+              {% endif %}
+            </tr>
+          </thead>
+          <tbody id="resultsBody">
+            <tr>
+              <td colspan="9" class="loading" style="text-align: center">
+                Adjust filters or try a new search
+              </td>
+            </tr>
+          </tbody>
+        </table>
+
+        <!-- Pagination Controls Bottom -->
+        <div class="pagination-controls" id="paginationBottom">
+          <button id="prevBtnBottom">
+            <i class="fas fa-chevron-left"></i>
+            Previous
+          </button>
+          <span class="pagination-info" id="pageInfoBottom">Page 1 of 1</span>
+          <button id="nextBtnBottom">
+            Next
+            <i class="fas fa-chevron-right"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+    <!-- <div class="upload-transcripts">
+        <a href="/upload" id="uploadButton" target="_blank">
+            If you want to upload your own transcripts, please click here
+        </a>
+    </div> -->
+    <!-- <div class="upload-transcripts">
+        <a href="/upload" id="uploadButton" class="upload-link" target="_blank">
+            <i class="fas fa-upload"></i>
+            Upload Your Own Transcripts
+        </a>
+    </div> -->
+    <script>
+      let regionChart = null;
+      let categoryChart = null;
+
+      let currentSort = {
+        date: "desc", // Default to descending (most recent first)
+        score: "none",
+      };
+      let currentDisplayedIncidents = [];
+      let allIncidentsForPagination = [];
+      let currentPage = 1;
+      // Show all rows (disable pagination) by rendering the full list
+      const rowsPerPage = Number.MAX_SAFE_INTEGER;
+
+      function formatDateForDisplay(dateStr) {
+        const parts = dateStr.split("-");
+        if (parts.length === 3) {
+          const [day, month, year] = parts;
+          return `${year}/${month}/${day}`;
+        }
+        return dateStr;
+      }
+
+      document.addEventListener("DOMContentLoaded", function () {
+        // DOM element references
+        const searchInput = document.getElementById("searchInput");
+        const searchButton = document.getElementById("searchButton");
+        const resultsBody = document.getElementById("resultsBody");
+        const errorContainer = document.getElementById("errorContainer");
+        const regionFilter = document.getElementById("regionFilter");
+        const fromDate = document.getElementById("fromDate");
+        const toDate = document.getElementById("toDate");
+        const chartsContainer = document.getElementById("charts");
+        const regionChartDiv = document.getElementById("regionChart");
+        const categoryChartDiv = document.getElementById("categoryChart");
+        const searchCard = document.querySelector(".search-card");
+
+        // Blur effect for search card hover/enter
+        searchCard.addEventListener("mouseenter", () => {
+          document.body.classList.add("search-focused");
+        });
+
+        searchCard.addEventListener("mouseleave", () => {
+          document.body.classList.remove("search-focused");
+        });
+
+        let allIncidents = [];
+        document
+          .getElementById("accountFilter")
+          .addEventListener("change", function () {
+            const selectedAccount = this.value;
+            console.log("selectedAccount: ", selectedAccount);
+
+            const filteredIncidents = selectedAccount
+              ? allIncidents.pri_ins.filter(
+                  (incident) => incident.account === selectedAccount,
+                )
+              : allIncidents.pri_ins;
+
+            currentPage = 1; // Reset to first page when filtering
+            displayResults({ pri_ins: filteredIncidents });
+            console.log("FilteredIncidents", filteredIncidents);
+          });
+        let selectedRegion = "";
+
+        // Color Generation Function
+        const generateColors = (count) => {
+          return Array.from(
+            { length: count },
+            (_, i) => `hsl(${((i * 360) / count) % 360}, 65%, 65%)`,
+          );
+        };
+
+        const createChart = (elementId, labels, values) => {
+          const total = values.reduce((a, b) => a + b);
+          const ctx = document.getElementById(elementId).getContext("2d");
+
+          const dpr = window.devicePixelRatio || 1;
+          const chartElement = document.getElementById(elementId);
+          chartElement.style.width = "100%";
+          chartElement.style.height = "100%";
+          chartElement.width = chartElement.offsetWidth * dpr;
+          chartElement.height = chartElement.offsetHeight * dpr;
+          ctx.scale(dpr, dpr);
+
+          return new Chart(ctx, {
+            type: "doughnut",
+            data: {
+              labels: labels,
+              datasets: [
+                {
+                  data: values,
+                  backgroundColor: generateColors(labels.length),
+                  borderWidth: 0,
+                  hoverOffset: 10,
+                },
+              ],
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              devicePixelRatio: dpr,
+              cutout: "50%",
+              plugins: {
+                legend: {
+                  position: "right",
+                  labels: {
+                    boxWidth: 12,
+                    padding: 15,
+                    font: {
+                      size: 14,
+                      family: "'Segoe UI', system-ui",
+                      weight: "500",
+                      lineHeight: 1.2,
+                    },
+                    color: "rgba(30, 41, 59, 0.9)",
+                    generateLabels: (chart) => {
+                      const dataset = chart.data.datasets[0];
+                      return chart.data.labels.map((label, i) => {
+                        const value = dataset.data[i];
+                        const percentage = ((value / total) * 100).toFixed(1);
+                        return {
+                          text: `${label} (${percentage}%)`,
+                          fillStyle: dataset.backgroundColor[i],
+                          hidden: false,
+                          index: i,
+                        };
+                      });
+                    },
+                  },
+                },
+                tooltip: {
+                  callbacks: {
+                    label: (context) => {
+                      const total = context.dataset.data.reduce(
+                        (a, b) => a + b,
+                      );
+                      const percentage = ((context.raw / total) * 100).toFixed(
+                        1,
+                      );
+                      return `${context.label}: ${percentage}%`;
+                    },
+                  },
+                },
+              },
+            },
+          });
+          document
+            .getElementById("downloadExcel")
+            .addEventListener("click", exportToExcel);
+        };
+
+        function renderRegionChart(incidents) {
+          const regionCounts = {};
+          incidents.region_stats.forEach((region_stat) => {
+            const region = region_stat._id || "Unknown";
+            regionCounts[region] = region_stat.count || 0;
+          });
+
+          const labels = Object.keys(regionCounts);
+          const values = Object.values(regionCounts);
+
+          if (regionChart instanceof Chart) {
+            regionChart.destroy();
+          }
+          regionChart = createChart("regionChart", labels, values);
+        }
+
+        function renderCategoryChart(incidents) {
+          const categoryCounts = {};
+          incidents.pri_ins.forEach((incident) => {
+            const categories = Array.isArray(incident.incident_category)
+              ? incident.incident_category
+              : [incident.incident_category || "Uncategorized"];
+
+            categories.forEach((category) => {
+              categoryCounts[category] = (categoryCounts[category] || 0) + 1;
+            });
+          });
+
+          const labels = Object.keys(categoryCounts);
+          const values = Object.values(categoryCounts);
+
+          if (categoryChart instanceof Chart) {
+            categoryChart.destroy();
+          }
+          categoryChart = createChart("categoryChart", labels, values);
+        }
+
+        function checkSearchEnabled() {
+          // Always enable search button - no filters required
+          searchButton.disabled = false;
+        }
+
+        resultsBody.addEventListener("click", function (e) {
+          if (e.target.closest(".click-button")) {
+            const meetingId =
+              e.target.closest(".click-button").dataset.meetingId;
+            handleClick(meetingId, e);
+          }
+        });
+
+        async function fetchFilteredIncidents() {
+          try {
+            searchButton.disabled = true;
+            searchButton.innerHTML =
+              '<i class="fas fa-spinner fa-spin"></i> Searching...';
+            resultsBody.innerHTML =
+              '<tr><td colspan="6" class="loading"><i class="fas fa-spinner fa-spin"></i> Searching...</td></tr>';
+            errorContainer.innerHTML = "";
+
+            const params = new URLSearchParams();
+            if (regionFilter.value) params.append("region", regionFilter.value);
+            if (fromDate.value)
+              params.append("from_date", formatDateForAPI(fromDate.value));
+            if (toDate.value)
+              params.append("to_date", formatDateForAPI(toDate.value));
+            if (searchInput.value.trim())
+              params.append("search", searchInput.value.trim());
+
+            const url = `/api/incidents?${params.toString()}`;
+            const response = await fetch(url);
+            if (!response.ok) throw new Error("Failed to load incidents");
+            const data = await response.json();
+            console.log("RECIEVED DATA", data);
+            if ("error" in data) {
+              return data;
+            }
+            return data.incidents;
+          } catch (error) {
+            console.error("Fetch error:", error);
+            errorContainer.innerHTML = `
+                        <div class="error">
+                            <i class="fas fa-exclamation-circle"></i>
+                            Error loading incidents: ${error.message}
+                        </div>
+                    `;
+            return [];
+          } finally {
+            searchButton.disabled = false;
+            searchButton.innerHTML = '<i class="fas fa-search"></i> Search';
+          }
+        }
+
+        function formatDateForAPI(dateStr) {
+          const [year, month, day] = dateStr.split("-");
+          return `${day}-${month}-${year}`;
+        }
+
+        function formatDateForDisplay(dateStr) {
+          console.log("Original date:", dateStr);
+          const parts = dateStr.split("-");
+          if (parts.length === 3) {
+            const [day, month, year] = parts;
+            const formatted = `${year}/${month}/${day}`;
+            console.log("Formatted date:", formatted);
+            return formatted;
+          }
+          return dateStr;
+        }
+
+        async function updateResults() {
+          const incidents = await fetchFilteredIncidents();
+          if ("error" in incidents) {
+            alert(incidents["error"]);
+            window.location = "/";
+            return;
+          }
+          allIncidents = incidents;
+          // Preserve DB ordering: do not apply client-side sorting here.
+
+          // Reverse the DB order so application shows items in reverse
+          const reversedIncidents = incidents.pri_ins
+            ? incidents.pri_ins.slice().reverse()
+            : [];
+          currentDisplayedIncidents = reversedIncidents;
+          allIncidentsForPagination = reversedIncidents;
+          currentPage = 1;
+          console.log("Incidents", incidents);
+
+          if (!incidents || incidents.length === 0) {
+            resultsBody.innerHTML =
+              '<tr><td colspan="6" class="loading"><i class="fas fa-info-circle"></i> No results found</td></tr>';
+            chartsContainer.style.display = "none";
+            hidePagination();
+            return;
+          }
+
+          displayResults(incidents);
+          chartsContainer.style.display = "flex";
+          renderRegionChart(incidents);
+          renderCategoryChart(incidents);
+        }
+
+        function displayResults(incidents_final) {
+          incidents = incidents_final["pri_ins"] || [];
+          // Reverse the order coming from server so UI shows reversed DB order
+          const reversedIncidents = incidents.slice().reverse();
+          allIncidentsForPagination = reversedIncidents;
+          currentDisplayedIncidents = allIncidentsForPagination;
+
+          const downloadBtn = document.getElementById("downloadExcel");
+          const tableControls = document.getElementById("tableControls");
+
+          if (incidents.length > 0) {
+            tableControls.style.display = "flex";
+            downloadBtn.style.display = "flex";
+            showPagination();
+          } else {
+            tableControls.style.display = "none";
+            downloadBtn.style.display = "none";
+            hidePagination();
+          }
+
+          renderPage();
+        }
+
+        function renderPage() {
+          // Render all incidents (no pagination)
+          const pageIncidents = allIncidentsForPagination || [];
+          const totalPages = 1;
+
+          resultsBody.innerHTML = pageIncidents
+            .map(
+              (incident) => `
+                    <tr>
+                        <td>
+                            <span class="region region-color">
+                                ${incident.region || "N/A"}
+                            </span>
+                        </td>
+			            <td>${incident.incident_number || "N/A"}</td>
+                        <td>${incident.account || "N/A"}</td>
+                        <td>${formatDateForDisplay(incident.date) || "N/A"}</td>
+                        <td>${
+                          incident.problem_statement ||
+                          incident.problem_desc ||
+                          "N/A"
+                        }</td>
+                        <td>
+                            <span class="mim-score-value" data-meeting-id="${
+                              incident.meeting_id
+                            }">${incident.final_mim_score || "N/A"}</span>
+                           
+                        </td>
+                        <td>
+                            <span class="discussion-display" data-meeting-id="${
+                              incident.meeting_id
+                            }">
+                             <a href="/meetings/${encodeURIComponent(
+                               incident.discussion_initiator,
+                             )}"
+                                target="_blank"
+                                class="discussion-link">
+                                ${incident.discussion_initiator ?? "N/A"}
+                                </a>
+                                <i class="fas fa-pen edit-icon" style="margin-left: 6px; cursor: pointer;" title="Edit"></i>
+                            </span>
+                            <span class="discussion-edit" data-meeting-id="${
+                              incident.meeting_id
+                            }" style="display: none;">
+                                <input type="text" value="${
+                                  incident.discussion_initiator ?? ""
+                                }" 
+                                    class="discussion-input" style="padding: 0.5rem; border: 2px solid #e2e8f0; border-radius: 8px; font-size: 0.875rem; width: 140px;" />
+                                <button class="save-discussion" 
+                                    style="padding: 0.5rem 1rem; background-color: var(--primary-color); color: white; border: none; border-radius: 8px; font-size: 0.875rem; font-weight: 600; margin-left: 8px; cursor: pointer;">
+                                        Save
+                                </button>
+
+                                <button class="cancel-discussion" 
+                                    style="padding: 0.5rem 1rem; background-color: #e2e8f0; color: var(--text-primary); border: none; border-radius: 8px; font-size: 0.875rem; font-weight: 600; margin-left: 6px; cursor: pointer;">
+                                    Cancel
+                                </button>
+
+                            </span>
+                            </td>
+
+
+                        <td>
+                            <button class="click-button" data-meeting-id="${
+                              incident.meeting_id
+                            }">
+                                <i class="fas fa-external-link-alt"></i>
+                                View
+                            </button>
+                        </td>
+                        {% if 'delete' in roles %}
+                        <td>
+                            <button class="delete-button" data-meeting-id="${
+                              incident.meeting_id
+                            }">
+                                <i class="fas fa-trash-alt"></i>
+                                Delete
+                            </button>
+                        </td>
+                        {% endif %}
+                    </tr>
+                `,
+            )
+            .join("");
+
+          // Update pagination info (kept minimal since pagination is disabled)
+          updatePaginationInfo(totalPages);
+
+          chartsContainer.style.display = allIncidentsForPagination.length
+            ? "flex"
+            : "none";
+        }
+
+        function updatePaginationInfo(totalPages) {
+          // Pagination is disabled; show total results count instead
+          const pageInfoTop = document.getElementById("pageInfoTop");
+          const pageInfoBottom = document.getElementById("pageInfoBottom");
+          const infoText = `${allIncidentsForPagination.length || 0} result(s)`;
+          if (pageInfoTop) pageInfoTop.textContent = infoText;
+          if (pageInfoBottom) pageInfoBottom.textContent = infoText;
+        }
+
+        function showPagination() {
+          // Keep pagination hidden since we render all rows
+          document.getElementById("paginationTop").style.display = "none";
+          document.getElementById("paginationBottom").style.display = "none";
+        }
+
+        function hidePagination() {
+          document.getElementById("paginationTop").style.display = "none";
+          document.getElementById("paginationBottom").style.display = "none";
+        }
+
+        function goToPage(page) {
+          const totalPages = Math.ceil(
+            allIncidentsForPagination.length / rowsPerPage,
+          );
+          if (page < 1 || page > totalPages) return;
+          currentPage = page;
+          renderPage();
+          // Scroll to top of results
+          document
+            .querySelector(".results-card")
+            .scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+
+        function sortResults(sortKey) {
+          if (
+            !allIncidentsForPagination ||
+            allIncidentsForPagination.length === 0
+          )
+            return;
+
+          // Toggle the sort direction
+          if (sortKey === "date") {
+            currentSort.date = currentSort.date === "asc" ? "desc" : "asc";
+            currentSort.score = "none";
+          } else if (sortKey === "score") {
+            currentSort.score = currentSort.score === "asc" ? "desc" : "asc";
+            currentSort.date = "none";
+          }
+
+          // Helper function to parse DD-MM-YYYY format
+          const parseDate = (dateStr) => {
+            const [day, month, year] = dateStr.split("-").map(Number);
+            return new Date(year, month - 1, day);
+          };
+
+          // Sort the incidents
+          allIncidentsForPagination.sort((a, b) => {
+            if (sortKey === "date") {
+              const dateA = parseDate(a.date);
+              const dateB = parseDate(b.date);
+              return currentSort.date === "asc" ? dateA - dateB : dateB - dateA;
+            } else if (sortKey === "score") {
+              const scoreA = parseFloat(a.final_mim_score) || 0;
+              const scoreB = parseFloat(b.final_mim_score) || 0;
+              return currentSort.score === "asc"
+                ? scoreA - scoreB
+                : scoreB - scoreA;
+            }
+            return 0;
+          });
+
+          // Reset to first page after sorting
+          currentPage = 1;
+          renderPage();
+
+          // Update sort indicators
+          updateSortIndicators();
+        }
+
+        function updateSortIndicators() {
+          // Clear all indicators first
+          document
+            .querySelectorAll(".sort-indicator")
+            .forEach((el) => el.remove());
+
+          // Add indicator to the currently sorted column
+          if (currentSort.date !== "none") {
+            const dateHeader = document.querySelector("th:nth-child(4)");
+            const indicator = document.createElement("span");
+            indicator.className = "sort-indicator";
+            indicator.innerHTML = currentSort.date === "asc" ? " ↑" : " ↓";
+            dateHeader.appendChild(indicator);
+          }
+
+          if (currentSort.score !== "none") {
+            const scoreHeader = document.querySelector("th:nth-child(6)");
+            const indicator = document.createElement("span");
+            indicator.className = "sort-indicator";
+            indicator.innerHTML = currentSort.score === "asc" ? " ↑" : " ↓";
+            scoreHeader.appendChild(indicator);
+          }
+        }
+
+        [searchInput, regionFilter, fromDate, toDate].forEach((input) => {
+          input.addEventListener("input", checkSearchEnabled);
+          input.addEventListener("change", checkSearchEnabled);
+        });
+
+        fromDate.addEventListener("change", () => {
+          if (toDate.value && fromDate.value > toDate.value) {
+            toDate.value = fromDate.value;
+          }
+        });
+
+        toDate.addEventListener("change", () => {
+          if (fromDate.value && toDate.value < fromDate.value) {
+            fromDate.value = toDate.value;
+          }
+        });
+
+        searchButton.addEventListener("click", updateResults);
+
+        searchInput.addEventListener("keypress", (e) => {
+          if (e.key === "Enter" && !searchButton.disabled) {
+            updateResults();
+          }
+        });
+
+        async function handleClick(meetingId, event) {
+          try {
+            const button = event.target.closest(".click-button");
+            button.disabled = true;
+            button.innerHTML =
+              '<i class="fas fa-spinner fa-spin"></i> Loading...';
+
+            const response = await fetch("/api/meeting-details", {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+              },
+              body: JSON.stringify({ meetingId }),
+            });
+
+            if (!response.ok) {
+              throw new Error("Failed to fetch meeting details");
+            }
+
+            const data = await response.json();
+            console.log("Meeting details:", data);
+
+            window.open(`/meeting/${meetingId}`, "_blank");
+          } catch (error) {
+            console.error("Error fetching meeting details:", error);
+            errorContainer.innerHTML = `
+                        <div class="error">
+                            <i class="fas fa-exclamation-circle"></i>
+                            Failed to fetch meeting details. Please try again.
+                        </div>
+                    `;
+          } finally {
+            const button = event.target.closest(".click-button");
+            button.disabled = false;
+            button.innerHTML = '<i class="fas fa-external-link-alt"></i> View';
+          }
+        }
+
+        checkSearchEnabled();
+        document
+          .querySelector("th:nth-child(4)")
+          .addEventListener("click", () => sortResults("date"));
+        document
+          .querySelector("th:nth-child(6)")
+          .addEventListener("click", () => sortResults("score"));
+
+        // Pagination button event listeners
+        document
+          .getElementById("prevBtnTop")
+          .addEventListener("click", () => goToPage(currentPage - 1));
+        document
+          .getElementById("prevBtnBottom")
+          .addEventListener("click", () => goToPage(currentPage - 1));
+        document
+          .getElementById("nextBtnTop")
+          .addEventListener("click", () => goToPage(currentPage + 1));
+        document
+          .getElementById("nextBtnBottom")
+          .addEventListener("click", () => goToPage(currentPage + 1));
+
+        // Automatically load all incidents on page load
+        updateResults();
+      });
+
+      resultsBody.addEventListener("click", async function (e) {
+        const deleteButton = e.target.closest(".delete-button");
+        if (!deleteButton) return;
+
+        const meetingId = deleteButton.dataset.meetingId;
+        const row = deleteButton.closest("tr");
+
+        if (
+          confirm(
+            "Permanently delete this incident record?\nThis action cannot be undone.",
+          )
+        ) {
+          try {
+            deleteButton.innerHTML =
+              '<i class="fas fa-spinner fa-spin"></i> Deleting...';
+            row.style.opacity = "0.5";
+
+            const response = await fetch("/api/delete-incident", {
+              method: "DELETE",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ meetingId }),
+            });
+
+            if (!response.ok) throw new Error(await response.text());
+
+            row.style.transition = "all 0.3s ease";
+            row.style.height = `${row.offsetHeight}px`;
+            row.offsetHeight;
+            row.style.height = "0";
+            row.style.padding = "0";
+            row.style.margin = "0";
+
+            setTimeout(() => row.remove(), 300);
+          } catch (error) {
+            console.error("Delete failed:", error);
+            alert(`Deletion failed: ${error.message}`);
+            // Reset button state
+            deleteButton.innerHTML = '<i class="fas fa-trash-alt"></i> Delete';
+            row.style.opacity = "1";
+          }
+        }
+      });
+
+      document
+        .getElementById("regionFilter")
+        .addEventListener("change", function () {
+          const selectedRegion = this.value;
+          const accountDropdown = document.querySelector("th select"); // Adjust selector if needed
+
+          // Clear existing options
+          accountDropdown.innerHTML = '<option value="">All</option>';
+
+          if (selectedRegion) {
+            fetch(`/api/accounts?region=${encodeURIComponent(selectedRegion)}`)
+              .then((response) => response.json())
+              .then((data) => {
+                if (data.accounts) {
+                  data.accounts.forEach((account) => {
+                    const option = document.createElement("option");
+                    option.value = account;
+                    option.textContent = account;
+                    accountDropdown.appendChild(option);
+                  });
+                }
+              })
+              .catch((error) => {
+                console.error("Error fetching accounts:", error);
+              });
+          }
+        });
+
+      resultsBody.addEventListener("click", function (e) {
+        const isEditIcon = e.target.classList.contains("edit-icon");
+        const isSaveBtn = e.target.classList.contains("save-discussion");
+        const isCancelBtn = e.target.classList.contains("cancel-discussion");
+
+        if (isEditIcon) {
+          const parent = e.target.closest(".discussion-display");
+          const meetingId = parent.dataset.meetingId;
+          parent.style.display = "none";
+          document.querySelector(
+            `.discussion-edit[data-meeting-id="${meetingId}"]`,
+          ).style.display = "inline-block";
+        }
+
+        if (isCancelBtn) {
+          const editSpan = e.target.closest(".discussion-edit");
+          const meetingId = editSpan.dataset.meetingId;
+          editSpan.style.display = "none";
+          document.querySelector(
+            `.discussion-display[data-meeting-id="${meetingId}"]`,
+          ).style.display = "inline-block";
+        }
+
+        if (isSaveBtn) {
+          const editSpan = e.target.closest(".discussion-edit");
+          const meetingId = editSpan.dataset.meetingId;
+          const input = editSpan.querySelector(".discussion-input");
+          const newInitiator = input.value.trim();
+
+          if (!newInitiator) {
+            alert("Discussion Initiator cannot be empty.");
+            return;
+          }
+
+          e.target.disabled = true;
+          e.target.textContent = "Saving...";
+
+          fetch("/api/update-mim-manager", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ meetingId, mimManager: newInitiator }),
+          })
+            .then((response) => {
+              if (!response.ok) throw new Error("Failed to update");
+              const updatedHTML = `
+        <a href="/meetings/${encodeURIComponent(newInitiator)}"
+           target="_blank"
+           class="discussion-link">
+           ${newInitiator}
+        </a>
+        <i class="fas fa-pen edit-icon" style="margin-left: 6px; cursor: pointer;" title="Edit"></i>
+      `;
+              const displaySpan = document.querySelector(
+                `.discussion-display[data-meeting-id="${meetingId}"]`,
+              );
+              displaySpan.innerHTML = updatedHTML;
+              editSpan.style.display = "none";
+              displaySpan.style.display = "inline-block";
+            })
+            .catch((err) => {
+              alert("Update failed.");
+              console.error(err);
+            })
+            .finally(() => {
+              e.target.disabled = false;
+              e.target.textContent = "Save";
+            });
+        }
+      });
+
+      // Handle MIM Score recalculation
+      resultsBody.addEventListener("click", async function (e) {
+        const recalcBtn = e.target.closest(".recalc-mim-score");
+        if (!recalcBtn) return;
+        const meetingId = recalcBtn.dataset.meetingId;
+        const scoreSpan = document.querySelector(
+          `.mim-score-value[data-meeting-id="${meetingId}"]`,
+        );
+        recalcBtn.disabled = true;
+        recalcBtn.textContent = "Recalculating...";
+        scoreSpan.textContent = "...";
+        try {
+          const response = await fetch("/api/update-mim-score", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ meetingId }),
+          });
+          const data = await response.json();
+          if (!response.ok)
+            throw new Error(data.error || "Failed to update MIM score");
+          scoreSpan.textContent = data.final_mim_score || "N/A";
+        } catch (err) {
+          alert("Failed to recalculate MIM score.");
+          scoreSpan.textContent = "Error";
+        } finally {
+          recalcBtn.disabled = false;
+          recalcBtn.textContent = "Recalculate";
+        }
+      });
+
+      function exportToExcel() {
+        if (
+          !currentDisplayedIncidents ||
+          currentDisplayedIncidents.length === 0
+        ) {
+          alert("No data to export");
+          return;
+        }
+
+        const excelData = currentDisplayedIncidents.map((incident) => ({
+          Region: incident.region || "N/A",
+          Incident: incident.incident_number || "N/A",
+          Account: incident.account || "N/A",
+          Date: formatDateForDisplay(incident.date) || "N/A",
+          Description:
+            incident.problem_statement || incident.problem_desc || "N/A",
+          "MIM Score": incident.final_mim_score || "N/A",
+          "MIM Manager": incident.discussion_initiator || "N/A",
+        }));
+
+        const ws = XLSX.utils.json_to_sheet(excelData);
+        const wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, ws, "Incidents Report");
+        XLSX.writeFile(wb, "incidents_report.xlsx");
+      }
+
+      document
+        .getElementById("downloadExcel")
+        .addEventListener("click", exportToExcel);
+    </script>
+  </body>
+</html>

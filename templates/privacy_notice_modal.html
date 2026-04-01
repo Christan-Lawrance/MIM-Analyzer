@@ -1,0 +1,207 @@
+<!-- Privacy Notice Modal -->
+<div
+  id="privacyModal"
+  class="modal"
+  style="
+    display: none;
+    position: fixed;
+    z-index: 2000;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.6);
+  "
+>
+  <div
+    class="modal-content"
+    style="
+      background-color: #fefefe;
+      margin: 10% auto;
+      padding: 0;
+      border: 1px solid #888;
+      border-radius: 8px;
+      width: 90%;
+      max-width: 700px;
+      max-height: 80vh;
+      overflow-y: auto;
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+    "
+  >
+    <!-- Modal Header -->
+    <div
+      style="
+        padding: 20px;
+        background-color: #f8f9fa;
+        border-bottom: 1px solid #dee2e6;
+        border-radius: 8px 8px 0 0;
+      "
+    >
+      <h2 style="margin: 0; color: #333; font-size: 1.5rem">Privacy Notice</h2>
+      <p style="margin: 5px 0 0 0; color: #666; font-size: 0.9rem">
+        Please read and acknowledge the following
+      </p>
+    </div>
+
+    <!-- Modal Body -->
+    <div style="padding: 30px">
+      <div style="line-height: 1.8; color: #444; font-size: 0.95rem">
+        <p style="margin-bottom: 20px; font-weight: 600; color: #d9534f">
+          This application contains personal data. By proceeding, you
+          acknowledge and agree to the following:
+        </p>
+
+        <h4 style="color: #333; margin-top: 20px; margin-bottom: 10px">
+          📋 Purpose of Access
+        </h4>
+        <p style="margin: 0 0 15px 20px; text-align: justify">
+          The platform is provided for authorized business use only. Personal
+          data is processed to enable functionality, maintain security, and
+          comply with legal obligations.
+        </p>
+
+        <h4 style="color: #333; margin-top: 20px; margin-bottom: 10px">
+          ⚠️ Your Responsibilities
+        </h4>
+        <ul style="margin: 0 0 15px 30px; text-align: justify">
+          <li style="margin-bottom: 8px">
+            Do not use, share, or process personal data for any purpose other
+            than legitimate business needs.
+          </li>
+          <li style="margin-bottom: 8px">
+            Do not copy, download, or disclose personal data outside approved
+            channels.
+          </li>
+          <li>Do not attempt to access data you are not authorized to view.</li>
+        </ul>
+
+        <h4 style="color: #333; margin-top: 20px; margin-bottom: 10px">
+          ⚖️ Legal and Policy Compliance
+        </h4>
+        <p style="margin: 0 0 15px 20px; text-align: justify">
+          Misuse of personal data may result in disciplinary action and could
+          breach data protection laws (e.g., GDPR, CCPA). All activity is
+          monitored for compliance.
+        </p>
+
+        <h4 style="color: #333; margin-top: 20px; margin-bottom: 10px">
+          🔒 Data Protection Principles
+        </h4>
+        <p style="margin: 0 0 15px 20px; text-align: justify">
+          Handle all personal data with care, confidentiality, and integrity.
+          Report any suspected misuse or data breach immediately to the Data
+          Protection Officer at <strong>[contact information]</strong>.
+        </p>
+
+        <h4 style="color: #333; margin-top: 20px; margin-bottom: 10px">
+          ✓ Acknowledgment
+        </h4>
+        <p style="margin: 0 0 20px 20px; text-align: justify">
+          By clicking "Accept", you confirm that you have read and understood
+          this notice and agree to comply with all applicable data protection
+          requirements.
+        </p>
+      </div>
+    </div>
+
+    <!-- Modal Footer -->
+    <div
+      style="
+        padding: 20px;
+        background-color: #f8f9fa;
+        border-top: 1px solid #dee2e6;
+        border-radius: 0 0 8px 8px;
+        display: flex;
+        gap: 10px;
+        justify-content: flex-end;
+      "
+    >
+      <button
+        id="rejectPrivacy"
+        style="
+          padding: 10px 20px;
+          background-color: #6c757d;
+          color: white;
+          border: none;
+          border-radius: 4px;
+          cursor: pointer;
+          font-size: 1rem;
+          transition: background-color 0.3s;
+        "
+      >
+        Reject
+      </button>
+      <button
+        id="acceptPrivacy"
+        style="
+          padding: 10px 20px;
+          background-color: #28a745;
+          color: white;
+          border: none;
+          border-radius: 4px;
+          cursor: pointer;
+          font-size: 1rem;
+          transition: background-color 0.3s;
+        "
+      >
+        Accept
+      </button>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Check if user has accepted privacy notice
+  function hasAcceptedPrivacy() {
+    return localStorage.getItem("privacy_notice_accepted") === "true";
+  }
+
+  // Show privacy modal if not accepted
+  function showPrivacyModal() {
+    if (!hasAcceptedPrivacy()) {
+      document.getElementById("privacyModal").style.display = "block";
+    }
+  }
+
+  // Accept privacy notice
+  document
+    .getElementById("acceptPrivacy")
+    .addEventListener("click", function () {
+      localStorage.setItem("privacy_notice_accepted", "true");
+      document.getElementById("privacyModal").style.display = "none";
+      // Proceed to dashboard or next action
+      window.location.href = window.nextPageUrl || "/dashboard";
+    });
+
+  // Reject privacy notice
+  document
+    .getElementById("rejectPrivacy")
+    .addEventListener("click", function () {
+      localStorage.removeItem("privacy_notice_accepted");
+      // Redirect to logout or login page
+      window.location.href = "/logout";
+    });
+
+  // Hover effects
+  document
+    .getElementById("acceptPrivacy")
+    .addEventListener("mouseover", function () {
+      this.style.backgroundColor = "#218838";
+    });
+  document
+    .getElementById("acceptPrivacy")
+    .addEventListener("mouseout", function () {
+      this.style.backgroundColor = "#28a745";
+    });
+
+  document
+    .getElementById("rejectPrivacy")
+    .addEventListener("mouseover", function () {
+      this.style.backgroundColor = "#5a6268";
+    });
+  document
+    .getElementById("rejectPrivacy")
+    .addEventListener("mouseout", function () {
+      this.style.backgroundColor = "#6c757d";
+    });
+</script>

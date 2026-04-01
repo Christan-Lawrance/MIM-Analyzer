@@ -1,0 +1,747 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Upload MIM Transcripts</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        /* Reset & base */
+        * {
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+        }
+
+        /* Color palette */
+        :root {
+            --primary-color: #2563eb;
+            --secondary-color: #1e40af;
+            --accent-color: #3b82f6;
+            --background-color: #f0f9ff;
+            --card-background: #ffffff;
+            --text-primary: #1e293b;
+            --text-secondary: #64748b;
+            --border-radius: 12px;
+        }
+
+        /* Body */
+        body {
+            background-color: var(--background-color);
+            color: var(--text-primary);
+            min-height: 100vh;
+        }
+
+        /* Header */
+        .header {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            padding: 1.5rem 0;
+            margin-bottom: 2rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: relative;
+            width: 100%;
+            padding: 0 20px;
+        }
+
+        .header-buttons {
+            display: flex;
+            gap: 1rem;
+            margin-left: auto;
+            /* Pushes buttons to the right */
+        }
+
+        .home-link {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            text-decoration: none;
+            transition: all 0.2s ease;
+        }
+
+        .home-link:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateY(-1px);
+        }
+
+        .home-link i {
+            font-size: 1.1rem;
+        }
+
+        .header h1 {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            font-size: 1.5rem;
+            margin-bottom: 0.25rem;
+            white-space: nowrap;
+        }
+
+        .header p {
+            font-size: 0.9rem;
+            color: rgba(255, 255, 255, 0.8);
+            white-space: nowrap;
+        }
+
+        /* Container */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        /* Upload card & form */
+        .search-card {
+            background-color: var(--card-background);
+            border-radius: var(--border-radius);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.05);
+            padding: 2.5rem;
+            width: 100%;
+            max-width: 800px;
+            margin: 1rem 0;
+            transition: transform 0.2s ease;
+        }
+
+        .upload-form {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 2rem;
+        }
+
+        /* Dropdown styles */
+        .dropdown-container {
+            width: 100%;
+            max-width: 540px;
+            margin: 0 auto 1.5rem;
+        }
+
+        .dropdown-container label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .custom-dropdown {
+            width: 100%;
+            padding: 1rem 1.5rem;
+            background-color: white;
+            border: 2px solid #d1d5db;
+            border-radius: var(--border-radius);
+            font-size: 1rem;
+            color: var(--text-primary);
+            appearance: none;
+            background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%233b82f6' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+            background-repeat: no-repeat;
+            background-position: right 1rem center;
+            background-size: 1.2rem;
+            transition: all 0.2s ease;
+        }
+
+        .custom-dropdown:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
+        }
+
+        .custom-dropdown:disabled {
+            background-color: #f3f4f6;
+            opacity: 0.7;
+            cursor: not-allowed;
+        }
+
+        /* File input */
+        .file-input-container {
+            position: relative;
+            width: 100%;
+            max-width: 540px;
+            margin: 0 auto;
+        }
+
+        .custom-file-input {
+            width: 100%;
+            padding: 1.5rem 2rem;
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            border: none;
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 1rem;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+        }
+
+        .custom-file-input:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(59, 130, 246, 0.2);
+        }
+
+        .file-name {
+            display: block;
+            text-align: center;
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+            margin-top: 1rem;
+            opacity: 0.9;
+            line-height: 1.5;
+        }
+
+        input[type="file"] {
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            cursor: pointer;
+        }
+
+        /* Upload button */
+        #uploadButton {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            border: none;
+            padding: 1rem 3rem;
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 1.1rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.75rem;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+        }
+
+        #uploadButton:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(59, 130, 246, 0.2);
+        }
+
+        #uploadButton:disabled {
+            background: #64748b;
+            color: #ffffff;
+            cursor: not-allowed;
+            box-shadow: none;
+            transform: none;
+        }
+
+        /* Spinner */
+        #processingSpinner {
+            display: none;
+            margin-top: 1rem;
+            text-align: center;
+            color: var(--text-secondary);
+        }
+
+        .fa-spinner {
+            margin-right: 0.5rem;
+        }
+
+        /* Status panels */
+        .upload-status,
+        .upload-error {
+            padding: 1.5rem 2rem;
+            border-radius: var(--border-radius);
+            margin: 1.5rem 0;
+            width: 100%;
+            max-width: 1000px;
+            backdrop-filter: blur(4px);
+        }
+
+        .upload-status {
+            background: rgba(209, 250, 229, 0.3);
+            border: 2px solid #6ee7b7;
+            color: #065f46;
+        }
+
+        .upload-error {
+            background: rgba(254, 226, 226, 0.3);
+            border: 2px solid #fca5a5;
+            color: #991b1b;
+        }
+
+        /* Status lists */
+        .status-header {
+            font-size: 1.1rem;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-weight: 600;
+        }
+
+        .status-list {
+            list-style: none;
+            padding-left: 0;
+            margin: 0;
+        }
+
+        .status-list li {
+            padding: 0.75rem 1rem;
+            background: rgba(255, 255, 255, 0.4);
+            border-radius: 8px;
+            margin: 0.75rem 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .status-list li .file-info {
+            font-weight: 500;
+            color: var(--text-primary);
+        }
+
+        /* View Details button */
+        .click-button {
+            padding: 0.5rem 1rem;
+            background-color: #059669;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            white-space: nowrap;
+        }
+
+        .format {
+            white-space: nowrap;
+            display: inline-block;
+            max-width: 100%;
+            overflow-x: auto;
+        }
+
+        .upload-error .status-list li {
+            gap: 0.5rem;
+            align-items: flex-start;
+        }
+
+        .upload-error .status-list li i {
+            margin-top: 3px;
+            min-width: 20px;
+        }
+
+        .upload-error .status-list li div {
+            flex: 1;
+        }
+
+        .error-message {
+            color: #dc2626;
+            font-size: 0.9em;
+            margin-top: 0.25rem;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .search-card {
+                padding: 1.5rem;
+            }
+
+            .custom-file-input {
+                padding: 1rem 1.5rem;
+            }
+
+            #uploadButton {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .header h1 {
+                font-size: 1.2rem;
+            }
+
+            .header p {
+                font-size: 0.9rem;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .header-content {
+                gap: 1rem;
+                padding-bottom: 1rem;
+            }
+
+            .home-link {
+                padding: 0.5rem 1rem;
+                font-size: 0.9rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .header-content {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .header-buttons {
+                width: 100%;
+                justify-content: flex-end;
+                margin-left: 0;
+            }
+        }
+
+        .header-title {
+            flex: 1;
+            min-width: 0;
+            /* Prevents overflow issues */
+        }
+
+        .header h1 {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.5rem;
+            margin-bottom: 0.25rem;
+        }
+
+        .header p {
+            font-size: 0.9rem;
+            color: rgba(255, 255, 255, 0.8);
+        }
+
+        .home-link {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            font-size: 0.9rem;
+        }
+
+        .home-link:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateY(-1px);
+        }
+
+        @media (max-width: 768px) {
+            .header-content {
+                flex-direction: column;
+                gap: 1rem;
+                padding: 1rem 0;
+            }
+
+            .header-center {
+                position: static;
+                transform: none;
+                order: 1;
+                width: 100%;
+            }
+
+            .header-buttons {
+                order: 2;
+                width: 100%;
+                justify-content: center;
+                margin-left: 0;
+            }
+
+            .header h1,
+            .header p {
+                white-space: normal;
+            }
+        }
+
+        /* Duplicate Incident Modal */
+        #duplicateIncidentModal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: rgba(0, 0, 0, 0.4);
+            z-index: 9999;
+            align-items: center;
+            justify-content: center;
+        }
+
+        #duplicateIncidentModal > div {
+            background: white;
+            padding: 2rem;
+            border-radius: 12px;
+            max-width: 400px;
+            margin: auto;
+            box-shadow: 0 4px 24px rgba(0, 0, 0, 0.2);
+            text-align: center;
+        }
+
+        #duplicateIncidentMsg {
+            margin-bottom: 1.5rem;
+            color: #1e293b;
+            font-size: 1.1rem;
+        }
+
+        #duplicateYes,
+        #duplicateNo {
+            background: #2563eb;
+            color: white;
+            border: none;
+            padding: 0.7rem 2rem;
+            border-radius: 8px;
+            margin-right: 1rem;
+            font-weight: 600;
+        }
+
+        #duplicateNo {
+            background: #dc2626;
+        }
+    </style>
+</head>
+
+<body>
+    <header class="header">
+        <div class="header-content">
+            <div class="header-center">
+                <h1>
+                    <i class="fas fa-shield-alt"></i>
+                    Analyze Your Meetings: Upload Transcripts for Insights
+                </h1>
+                <p>Empower Your Team with Actionable Meeting Insights</p>
+            </div>
+            <div class="header-buttons">
+                <a href="/" class="home-link">
+                    <i class="fas fa-home"></i> Home
+                </a>
+                <a href="/logout" class="home-link">
+                    <i class="fas fa-sign-out-alt"></i> Logout
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <div class="container">
+        <div class="search-card">
+            <form action="/upload" method="post" enctype="multipart/form-data" class="upload-form">
+                <!-- Region Dropdown -->
+                <div class="dropdown-container">
+                    <label for="regionSelect">
+                        <i class="fas fa-globe-americas"></i>
+                        Select Region
+                    </label>
+                    <select id="regionSelect" name="region" class="custom-dropdown" required>
+                        <option value="" disabled selected>-- Choose Region --</option>
+                        {% for region in regions %}
+                        <option value="{{ region }}">{{ region }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <!-- Account Dropdown -->
+                <div class="dropdown-container">
+                    <label for="accountSelect">
+                        <i class="fas fa-building"></i>
+                        Select Account
+                    </label>
+                    <select id="accountSelect" name="account" class="custom-dropdown" disabled required>
+                        <option value="" disabled selected>-- First choose Region --</option>
+                    </select>
+                </div>
+
+                <!-- File Upload -->
+                <div class="file-input-container">
+                    <input type="file" id="fileUpload" name="fileUpload" accept=".docx" multiple>
+                    <label for="fileUpload" class="custom-file-input">
+                        <i class="fas fa-file-upload"></i>
+                        Upload Meeting Transcript
+                    </label>
+                    <span class="file-name" id="fileName">
+                        No file selected<br>
+                        (Allowed format: DD-MM-YYYY_Region_Account_INC######_Description.docx)
+                    </span>
+                </div>
+
+                <button type="submit" id="uploadButton" disabled>
+                    <i class="fas fa-cloud-upload-alt"></i>
+                    Analyze Now
+                </button>
+            </form>
+            <div id="processingSpinner" style="display:none; margin-top:1rem; text-align:center; color:var(--text-secondary);">
+                <i class="fas fa-spinner fa-spin"></i> Please wait a moment (Processing time may vary based on the length of transcript).
+            </div>
+        </div>
+
+        {% if method == "POST" %}
+
+        {% if success_files %}
+        <div class="upload-status" id="successResults">
+            <div class="status-header">
+                <i class="fas fa-check-circle"></i>
+                Successfully Processed ({{ success_files|length }})
+            </div>
+            <ul class="status-list">
+                {% for file in success_files %}
+                <li>
+                    <div class="file-info">
+                        <i class="fas fa-file-alt"></i> {{ file.file_name }}
+                    </div>
+                    <button class="click-button" data-meeting-id="{{ file.meeting_id }}">
+                        <i class="fas fa-external-link-alt"></i>
+                        View Details
+                    </button>
+                </li>
+                {% endfor %}
+            </ul>
+        </div>
+        {% endif %}
+
+        {% if error_files %}
+        <div class="upload-error" id="errorResults">
+            <div class="status-header">
+                <i class="fas fa-times-circle"></i>
+                Needs Attention ({{ error_files|length }})
+            </div>
+            <ul class="status-list">
+                {% for error in error_files %}
+                <li>
+                    <i class="fas fa-exclamation-triangle"></i>
+                    <div>
+                        <strong>{{ error.name }}</strong>
+                        <div class="error-message">{{ error.error }}</div>
+                    </div>
+                </li>
+                {% endfor %}
+            </ul>
+        </div>
+        {% endif %}
+
+        {% endif %}
+    </div>
+
+    <!-- Removed duplicate incident modal as it's no longer needed -->
+
+    <script>
+        const fileInput = document.getElementById('fileUpload');
+        const fileName = document.getElementById('fileName');
+        const uploadButton = document.getElementById('uploadButton');
+        const spinner = document.getElementById('processingSpinner');
+        const regionSelect = document.getElementById('regionSelect');
+        const accountSelect = document.getElementById('accountSelect');
+        const uploadForm = document.querySelector('.upload-form');
+        let pendingIncidentCheck = null;
+        let pendingIncidentNumber = null;
+        let pendingNextSuffix = null;
+
+        // Hide spinner by default
+        spinner.style.display = 'none';
+
+        // File input change handler
+        fileInput.addEventListener('change', function (e) {
+            if (e.target.files.length > 0) {
+                fileName.textContent = Array.from(e.target.files).map(file => file.name).join(', ');
+                updateUploadButtonState();
+            } else {
+                fileName.textContent = 'No file selected';
+                uploadButton.disabled = true;
+            }
+        });
+
+        // Region change handler
+        regionSelect.addEventListener('change', function () {
+            if (this.value) {
+                // Fetch accounts for selected region
+                fetch('/get_accounts', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json'
+                    },
+                    body: JSON.stringify({ region: this.value })
+                })
+                    .then(response => response.json())
+                    .then(data => {
+                        // Clear and populate account dropdown
+                        accountSelect.innerHTML = '<option value="" disabled selected>-- Choose Account --</option>';
+                        data.accounts.forEach(account => {
+                            const option = document.createElement('option');
+                            option.value = account;
+                            option.textContent = account;
+                            accountSelect.appendChild(option);
+                        });
+                        accountSelect.disabled = false;
+                    })
+                    .catch(error => {
+                        console.error('Error fetching accounts:', error);
+                        accountSelect.innerHTML = '<option value="" disabled selected>Error loading accounts</option>';
+                    });
+            } else {
+                accountSelect.innerHTML = '<option value="" disabled selected>-- First choose Region --</option>';
+                accountSelect.disabled = true;
+            }
+            updateUploadButtonState();
+        });
+
+        // Account change handler
+        accountSelect.addEventListener('change', updateUploadButtonState);
+
+        // Update button state based on selections
+        function updateUploadButtonState() {
+            const isRegionSelected = regionSelect.value !== '';
+            const isAccountSelected = accountSelect.value !== '';
+            const isFileSelected = fileInput.files.length > 0;
+
+            uploadButton.disabled = !(isRegionSelected && isAccountSelected && isFileSelected);
+        }
+
+        // Form submission handler
+        uploadForm.addEventListener('submit', function (e) {
+            // Always add force_upload field
+            let forceField = document.getElementById('forceUploadField');
+            if (!forceField) {
+                forceField = document.createElement('input');
+                forceField.type = 'hidden';
+                forceField.name = 'force_upload';
+                forceField.value = '1';
+                forceField.id = 'forceUploadField';
+                uploadForm.appendChild(forceField);
+            }
+            // Show spinner and proceed with upload
+            uploadButton.disabled = true;
+            spinner.style.display = 'block';
+        });
+
+        // Removed duplicate incident modal functionality as it's no longer needed
+
+        // Removed duplicate check on form submit as it's no longer needed
+
+        // View details button handler
+        document.addEventListener('click', function (e) {
+            const btn = e.target.closest('.click-button');
+            if (!btn) return;
+            const meetingId = btn.getAttribute('data-meeting-id');
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Loading...';
+            window.open(`/meeting/${meetingId}`, '_blank');
+            setTimeout(() => {
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fas fa-external-link-alt"></i> View Details';
+            }, 500);
+        });
+    </script>
+</body>
+
+</html>
